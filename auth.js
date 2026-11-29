@@ -18,9 +18,17 @@ async function registerCurrentDevice(accountToken){
   else if(/Linux/i.test(ua))deviceName="PC Linux";
   else if(/Android/i.test(ua))deviceName="Appareil Android";
   else if(/iPhone|iPad/i.test(ua))deviceName="Appareil Apple";
-  await fetch(API+"/device-register",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+accountToken},body:JSON.stringify({deviceId,deviceName}),cache:"no-store"});
+  const response=await fetch(API+"/device-register",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+accountToken},body:JSON.stringify({deviceId,deviceName}),cache:"no-store"});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.ok){
+   console.error("[War Contry] Échec de reconnaissance de l'appareil (HTTP "+response.status+").",data.error||data.message||"Réponse invalide");
+   return false;
+  }
+  console.info("[War Contry] Appareil enregistré/reconnu avec succès.");
+  return true;
  }catch(e){
-  // La reconnaissance de l'appareil est facultative; ne bloque pas la connexion.
+  console.error("[War Contry] Erreur pendant l'enregistrement de l'appareil:",e&&e.message?e.message:e);
+  return false;
  }
 }
 
