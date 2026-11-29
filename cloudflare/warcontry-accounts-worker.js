@@ -455,6 +455,27 @@ async function handle(request, env) {
       const skinUrl = base + "/storage/v1/object/public/minecraft-skins/" + objectPath + "?v=" + now();
       return json({ ok: true, skinUrl, message: "Ton skin a été enregistré sur ton compte." }, 200, cors);
     }
+    if (route === "/minecraft-link-check" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+      if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
+          !suppliedSecret || await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403, cors);
+      }
+      const data = await readJson(request);
+      const minecraftUuid = String(data.minecraftUuid || "").trim().toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(minecraftUuid)) {
+        return json({ ok: false, error: "UUID Minecraft invalide." }, 400, cors);
+      }
+      const linkedAccount = await env.DB.prepare(
+        "SELECT accounts.username FROM minecraft_links JOIN accounts ON accounts.id = minecraft_links.account_id WHERE minecraft_links.minecraft_uuid = ?"
+      ).bind(minecraftUuid).first();
+      return json({
+        ok: true,
+        linked: !!linkedAccount,
+        account: linkedAccount ? { username: linkedAccount.username } : null
+      }, 200, cors);
+    }
+
     if (route === "/minecraft-link-create" && request.method === "POST") {
       const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
       if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
