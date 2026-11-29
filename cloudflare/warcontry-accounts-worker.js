@@ -455,7 +455,134 @@ async function handle(request, env) {
       const skinUrl = base + "/storage/v1/object/public/minecraft-skins/" + objectPath + "?v=" + now();
       return json({ ok: true, skinUrl, message: "Ton skin a été enregistré sur ton compte." }, 200, cors);
     }
-    if (route === "/minecraft-link-check" && request.method === "POST") {
+
+        if (route === "/minecraft-authenticate" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+      if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
+          !suppliedSecret || await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403);
+      }
+
+      const data = await readJson(request);
+      const username = String(data.username || "").trim();
+      const password = String(data.password || "");
+
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(username) || !password || password.length > 128) {
+        return json({ ok: false, error: "Identifiants invalides." }, 400);
+      }
+
+      if (!await rateLimit(env, "minecraft-login:" + username.toLowerCase(), 10, 900)) {
+        return json({ ok: false, error: "Trop de tentatives. Réessaie dans 15 minutes." }, 429);
+      }
+
+      const account = await env.DB.prepare(
+        "SELECT id, email, username, password_hash, email_verified_at, email_2fa_enabled FROM accounts WHERE lower(username) = lower(?)"
+      ).bind(username).first();
+
+      if (!account || !await verifyPassword(password, account.password_hash)) {
+        return json({ ok: false, error: "Pseudo ou mot de passe incorrect." }, 401);
+      }
+
+      if (!account.email_verified_at) {
+        return json({ ok: false, error: "Vérifie d'abord ton adresse e-mail." }, 403);
+      }
+
+      if (account.email_2fa_enabled === 1) {
+        const recent = await env.DB.prepare(
+          "SELECT created_at FROM email_2fa_challenges WHERE account_id = ? AND purpose = 'minecraft_login' AND used_at IS NULL ORDER BY created_at DESC LIMIT 1"
+        ).bind(account.id).first();
+
+        if (recent && now() - recent.created_at < 45) {
+          return json({ ok: false, error: "Un code vient déjà d'être envoyé. Attends quelques secondes." }, 429);
+        }
+
+        const challengeId = crypto.randomUUID();
+        const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+        const timestamp = now();
+
+        await env.DB.prepare(
+          "INSERT INTO email_2fa_challenges (id, account_id, purpose, code_mac, expires_at, attempts, created_at) VALUES (?, ?, 'minecraft_login', ?, ?, 0, ?)"
+        ).bind(challengeId, account.id, await emailCodeMac(env, challengeId, code), timestamp + 600, timestamp).run();
+
+        try {
+          await sendEmail(
+            env,
+            account.email,
+            "Ton code de connexion Minecraft — War Contry",
+            '<div style="background:#07111f;padding:32px;font-family:Arial,sans-serif;color:#edf2f8"><div style="max-width:560px;margin:auto;background:#111e30;border:1px solid #34445b;border-radius:14px;padding:30px"><p style="color:#e8c46b;font-weight:bold;letter-spacing:3px">WAR CONTRY</p><h1 style="color:#f4d58d">Code de connexion</h1><p>Voici ton code de sécurité :</p><p style="font-size:32px;letter-spacing:8px;font-weight:bold;color:#f4d58d">' + code + '</p><p>Ce code expire dans 10 minutes et ne peut être utilisé qu’une fois.</p></div></div>'
+          );
+        } catch (error) {
+          await env.DB.prepare("UPDATE email_2fa_challenges SET used_at = ? WHERE id = ?")
+            .bind(timestamp, challengeId).run();
+          throw error;
+        }
+
+        return json({ ok: true, requires2FA: true, challengeId }, 200);
+      }
+
+      return json({
+        ok: true,
+        authenticated: true,
+        account: { username: account.username }
+      }, 200);
+    }
+
+    if (route === "/minecraft-authenticate-2fa" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+      if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
+          !suppliedSecret || await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403);
+      }
+
+      const data = await readJson(request);
+      const challengeId = String(data.challengeId || "");
+      const code = String(data.code || "").trim();
+
+      if (!/^[0-9]{6}$/.test(code) || challengeId.length > 80) {
+        return json({ ok: false, error: "Code invalide." }, 400);
+      }
+
+      const challenge = await env.DB.prepare(
+        "SELECT id, account_id, code_mac, expires_at, attempts, used_at FROM email_2fa_challenges WHERE id = ? AND purpose = 'minecraft_login'"
+      ).bind(challengeId).first();
+
+      if (!challenge || challenge.used_at || challenge.expires_at < now() || challenge.attempts >= 5) {
+        return json({ ok: false, error: "Ce code est invalide ou expiré. Recommence la connexion." }, 400);
+      }
+
+      const expected = await emailCodeMac(env, challengeId, code);
+
+      if (expected !== challenge.code_mac) {
+        await env.DB.prepare("UPDATE email_2fa_challenges SET attempts = attempts + 1 WHERE id = ?")
+          .bind(challengeId).run();
+        return json({ ok: false, error: "Code incorrect." }, 401);
+      }
+
+      const account = await env.DB.prepare(
+        "SELECT username, email_verified_at, email_2fa_enabled FROM accounts WHERE id = ?"
+      ).bind(challenge.account_id).first();
+
+      if (!account || !account.email_verified_at || account.email_2fa_enabled !== 1) {
+        return json({ ok: false, error: "Vérification de sécurité invalide. Recommence la connexion." }, 400);
+      }
+
+      const timestamp = now();
+      const consumed = await env.DB.prepare(
+        "UPDATE email_2fa_challenges SET used_at = ? WHERE id = ? AND used_at IS NULL"
+      ).bind(timestamp, challengeId).run();
+
+      if (!consumed.meta || consumed.meta.changes !== 1) {
+        return json({ ok: false, error: "Ce code a déjà été utilisé." }, 400);
+      }
+
+      return json({
+        ok: true,
+        authenticated: true,
+        account: { username: account.username }
+      }, 200);
+    }
+
+    if (route === "/minecraft-skin" && request.method === "POST") {
       const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
       if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
           !suppliedSecret || await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
@@ -466,16 +593,34 @@ async function handle(request, env) {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(minecraftUuid)) {
         return json({ ok: false, error: "UUID Minecraft invalide." }, 400, cors);
       }
-      const linkedAccount = await env.DB.prepare(
-        "SELECT accounts.username FROM minecraft_links JOIN accounts ON accounts.id = minecraft_links.account_id WHERE minecraft_links.minecraft_uuid = ?"
+      if (!await rateLimit(env, "minecraft-skin:" + minecraftUuid, 60, 60)) {
+        return json({ ok: false, error: "Trop de demandes de skin. Réessaie plus tard." }, 429, cors);
+      }
+      if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) {
+        return json({ ok: false, error: "Le stockage des skins n'est pas configuré." }, 503, cors);
+      }
+      const linked = await env.DB.prepare(
+        "SELECT account_id FROM minecraft_links WHERE minecraft_uuid = ?"
       ).bind(minecraftUuid).first();
+      if (!linked) return json({ ok: true, linked: false, hasSkin: false, skinUrl: null }, 200, cors);
+
+      const base = String(env.SUPABASE_URL).replace(/\/+$/, "");
+      const objectPath = encodeURIComponent(linked.account_id) + "/skin.png";
+      const publicUrl = base + "/storage/v1/object/public/minecraft-skins/" + objectPath;
+      const skinCheck = await fetch(publicUrl, { method: "HEAD" });
+      if (skinCheck.status === 404) {
+        return json({ ok: true, linked: true, hasSkin: false, skinUrl: null }, 200, cors);
+      }
+      if (!skinCheck.ok) {
+        return json({ ok: false, error: "Impossible de vérifier le skin sur le stockage." }, 502, cors);
+      }
       return json({
         ok: true,
-        linked: !!linkedAccount,
-        account: linkedAccount ? { username: linkedAccount.username } : null
+        linked: true,
+        hasSkin: true,
+        skinUrl: publicUrl + "?v=" + now()
       }, 200, cors);
     }
-
     if (route === "/minecraft-link-create" && request.method === "POST") {
       const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
       if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
@@ -501,6 +646,95 @@ async function handle(request, env) {
         .bind(crypto.randomUUID(), await sha256(code), minecraftUuid, minecraftUsername, timestamp + 300, timestamp).run();
       return json({ ok: true, code, expiresIn: 300, message: "Code temporaire généré." }, 200, cors);
     }
+    if (route === "/minecraft-ip-verification-create" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+      if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
+          !suppliedSecret || await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403, cors);
+      }
+      const data = await readJson(request);
+      const minecraftUuid = String(data.minecraftUuid || "").trim().toLowerCase();
+      const minecraftUsername = String(data.minecraftUsername || "").trim();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(minecraftUuid) ||
+          !/^[A-Za-z0-9_]{3,16}$/.test(minecraftUsername)) {
+        return json({ ok: false, error: "Identifiants Minecraft invalides." }, 400, cors);
+      }
+      const linked = await env.DB.prepare("SELECT account_id FROM minecraft_links WHERE minecraft_uuid = ?").bind(minecraftUuid).first();
+      if (!linked) return json({ ok: false, error: "Compte Minecraft non lié." }, 404, cors);
+      if (!await rateLimit(env, "minecraft-ip-code:" + minecraftUuid, 4, 300)) {
+        return json({ ok: false, error: "Un code a déjà été généré récemment. Réessaie dans quelques minutes." }, 429, cors);
+      }
+      const timestamp = now();
+      await env.DB.prepare("DELETE FROM minecraft_ip_verification_codes WHERE expires_at <= ? OR used_at IS NOT NULL").bind(timestamp).run();
+      await env.DB.prepare("UPDATE minecraft_ip_verification_codes SET used_at = ? WHERE minecraft_uuid = ? AND used_at IS NULL").bind(timestamp, minecraftUuid).run();
+      const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 100000000).padStart(8, "0");
+      await env.DB.prepare("INSERT INTO minecraft_ip_verification_codes (id, account_id, code_hash, minecraft_uuid, minecraft_username, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(crypto.randomUUID(), linked.account_id, await sha256(code), minecraftUuid, minecraftUsername, timestamp + 300, timestamp).run();
+      return json({ ok: true, code, expiresIn: 300, message: "Code de vérification IP créé." }, 200, cors);
+    }
+    if (route === "/minecraft-ip-verification-check" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+      if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 ||
+          !suppliedSecret || await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403, cors);
+      }
+      const data = await readJson(request);
+      const minecraftUuid = String(data.minecraftUuid || "").trim().toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(minecraftUuid)) {
+        return json({ ok: false, error: "UUID Minecraft invalide." }, 400, cors);
+      }
+      if (!await rateLimit(env, "minecraft-ip-check:" + minecraftUuid, 60, 60)) {
+        return json({ ok: false, error: "Trop de vérifications. Réessaie plus tard." }, 429, cors);
+      }
+      const timestamp = now();
+      const challenge = await env.DB.prepare("SELECT id, approved_at FROM minecraft_ip_verification_codes WHERE minecraft_uuid = ? AND used_at IS NULL AND expires_at > ? ORDER BY created_at DESC LIMIT 1").bind(minecraftUuid, timestamp).first();
+      if (!challenge || challenge.approved_at === null) return json({ ok: true, verified: false }, 200, cors);
+      const consumed = await env.DB.prepare("UPDATE minecraft_ip_verification_codes SET used_at = ? WHERE id = ? AND used_at IS NULL AND approved_at IS NOT NULL").bind(timestamp, challenge.id).run();
+      return json({ ok: true, verified: !!consumed.meta && consumed.meta.changes === 1 }, 200, cors);
+    }
+    if (route === "/minecraft-link-check" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+
+      if (!env.MINECRAFT_LINK_SECRET ||
+          String(env.MINECRAFT_LINK_SECRET).length < 32 ||
+          !suppliedSecret ||
+          await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403, cors);
+      }
+
+      const data = await readJson(request);
+      const minecraftUuid = String(data.minecraftUuid || "").trim().toLowerCase();
+
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(minecraftUuid)) {
+        return json({ ok: false, error: "UUID Minecraft invalide." }, 400, cors);
+      }
+
+      if (!await rateLimit(env, "minecraft-check:" + minecraftUuid, 60, 60)) {
+        return json({ ok: false, error: "Trop de vérifications. Réessaie plus tard." }, 429, cors);
+      }
+
+      const linked = await env.DB.prepare(
+        "SELECT minecraft_links.minecraft_uuid, minecraft_links.minecraft_username, minecraft_links.linked_at, accounts.username AS warcountry_username FROM minecraft_links JOIN accounts ON accounts.id = minecraft_links.account_id WHERE minecraft_links.minecraft_uuid = ?"
+      ).bind(minecraftUuid).first();
+
+      if (!linked) {
+        return json({ ok: true, linked: false }, 200, cors);
+      }
+
+      return json({
+        ok: true,
+        linked: true,
+        account: {
+          username: linked.warcountry_username
+        },
+        minecraft: {
+          uuid: linked.minecraft_uuid,
+          username: linked.minecraft_username
+        },
+        linkedAt: linked.linked_at
+      }, 200, cors);
+    }
+
     if (route === "/minecraft-link-status" && request.method === "GET") {
       const account = await authenticatedAccount(request, env);
       if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
@@ -540,7 +774,28 @@ async function handle(request, env) {
       }
       return json({ ok: true, linked: { uuid: row.minecraft_uuid, username: row.minecraft_username, linkedAt: timestamp }, message: "Ton compte Minecraft est maintenant associé à ton compte War Contry." }, 200, cors);
     }
-
+    if (route === "/minecraft-ip-verification-redeem" && request.method === "POST") {
+      const account = await authenticatedAccount(request, env);
+      if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
+      if (!await rateLimit(env, "minecraft-ip-redeem-account:" + account.id, 5, 900)) {
+        return json({ ok: false, error: "Trop de tentatives. Réessaie dans 15 minutes." }, 429, cors);
+      }
+      const data = await readJson(request);
+      const code = String(data.code || "").trim();
+      if (!/^\d{8}$/.test(code)) return json({ ok: false, error: "Code à 8 chiffres invalide." }, 400, cors);
+      const linked = await env.DB.prepare("SELECT minecraft_uuid FROM minecraft_links WHERE account_id = ?").bind(account.id).first();
+      if (!linked) return json({ ok: false, error: "Aucun compte Minecraft lié à ce compte War Contry." }, 409, cors);
+      const timestamp = now();
+      const challenge = await env.DB.prepare("SELECT id, expires_at, approved_at, used_at FROM minecraft_ip_verification_codes WHERE code_hash = ? AND account_id = ? AND minecraft_uuid = ?")
+        .bind(await sha256(code), account.id, linked.minecraft_uuid).first();
+      if (!challenge || challenge.used_at !== null || challenge.expires_at <= timestamp) {
+        return json({ ok: false, error: "Code invalide, expiré ou déjà utilisé. Demande un nouveau code en jeu." }, 400, cors);
+      }
+      const updated = await env.DB.prepare("UPDATE minecraft_ip_verification_codes SET approved_at = ? WHERE id = ? AND approved_at IS NULL AND used_at IS NULL AND expires_at > ?")
+        .bind(timestamp, challenge.id, timestamp).run();
+      if (!updated.meta || updated.meta.changes !== 1) return json({ ok: false, error: "Ce code a déjà été validé ou a expiré." }, 409, cors);
+      return json({ ok: true, message: "Nouvelle IP autorisée. Retourne sur Minecraft." }, 200, cors);
+    }
     // Calendrier de l'Avent : la date est toujours calculée côté serveur (heure de Paris).
     if (route === "/calendar/claim" && request.method === "POST") {
       const account = await authenticatedAccount(request, env);
