@@ -8,7 +8,7 @@ async function registerCurrentDevice(accountToken){
   let deviceId=localStorage.getItem("wc_device_id");
   if(!deviceId){
    const bytes=crypto.getRandomValues(new Uint8Array(32));
-   deviceId=btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+   deviceId=btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/g,"");
    localStorage.setItem("wc_device_id",deviceId);
   }
   const ua=navigator.userAgent||"";
