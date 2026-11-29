@@ -7,6 +7,28 @@ document.addEventListener("DOMContentLoaded",()=>{
  if(!list)return;
  if(!token){list.textContent="Connecte-toi pour consulter tes appareils.";return;}
  const date=(seconds)=>{if(!seconds)return "Date inconnue";try{return new Date(seconds*1000).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}catch{return "Date inconnue"}};
+ async function registerThisBrowser(){
+  try{
+   let deviceId=localStorage.getItem("wc_device_id");
+   if(!deviceId){
+    const bytes=crypto.getRandomValues(new Uint8Array(32));
+    deviceId=btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+    localStorage.setItem("wc_device_id",deviceId);
+   }
+   const ua=navigator.userAgent||"";
+   let deviceName="Ordinateur";
+   if(/Windows/i.test(ua))deviceName="PC Windows";
+   else if(/Macintosh|Mac OS/i.test(ua))deviceName="Mac";
+   else if(/Linux/i.test(ua))deviceName="PC Linux";
+   else if(/Android/i.test(ua))deviceName="Appareil Android";
+   else if(/iPhone|iPad/i.test(ua))deviceName="Appareil Apple";
+   const response=await fetch(WC_DEVICES_API+"/device-register",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({deviceId,deviceName}),cache:"no-store"});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.ok){show("Enregistrement de l’appareil impossible (HTTP "+response.status+"). "+(data.error||""),"error");return false;}
+   show("Cet appareil a été reconnu et enregistré.","ok");
+   return true;
+  }catch(e){show("Impossible d’enregistrer cet appareil : "+(e.message||e),"error");return false;}
+ }
  async function load(){
   list.textContent="Chargement…";
   try{
