@@ -887,6 +887,28 @@ async function handle(request, env) {
       return json({ ok: true, updated: !!updated.meta && updated.meta.changes === 1 }, 200, cors);
     }
 
+    if (route === "/devices" && request.method === "GET") {
+      const account = await authenticatedAccount(request, env);
+      if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
+      const result = await env.DB.prepare(
+        "SELECT id, device_name, created_at, last_seen_at FROM account_devices WHERE account_id = ? AND revoked_at IS NULL ORDER BY last_seen_at DESC"
+      ).bind(account.id).all();
+      return json({ ok: true, devices: result.results || [] }, 200, cors);
+    }
+
+    if (route === "/device-revoke" && request.method === "POST") {
+      const account = await authenticatedAccount(request, env);
+      if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
+      const data = await readJson(request);
+      const deviceId = String(data.deviceId || "");
+      if (!/^[0-9a-f-]{36}$/i.test(deviceId)) return json({ ok: false, error: "Appareil invalide." }, 400, cors);
+      const result = await env.DB.prepare(
+        "UPDATE account_devices SET revoked_at = ? WHERE id = ? AND account_id = ? AND revoked_at IS NULL"
+      ).bind(now(), deviceId, account.id).run();
+      if (!result.meta || result.meta.changes !== 1) return json({ ok: false, error: "Appareil introuvable ou déjà retiré." }, 404, cors);
+      return json({ ok: true, message: "Appareil retiré des appareils reconnus." }, 200, cors);
+    }
+
     if (route === "/device-register" && request.method === "POST") {
       const account = await authenticatedAccount(request, env);
       if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
