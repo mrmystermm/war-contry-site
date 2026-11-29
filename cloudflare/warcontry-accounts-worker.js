@@ -887,6 +887,28 @@ async function handle(request, env) {
       return json({ ok: true, updated: !!updated.meta && updated.meta.changes === 1 }, 200, cors);
     }
 
+    if (route === "/device-register" && request.method === "POST") {
+      const account = await authenticatedAccount(request, env);
+      if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
+      const data = await readJson(request);
+      const deviceId = String(data.deviceId || "");
+      const deviceName = String(data.deviceName || "Appareil").trim().slice(0, 60) || "Appareil";
+      if (!/^[A-Za-z0-9_-]{32,100}$/.test(deviceId)) return json({ ok: false, error: "Identifiant d'appareil invalide." }, 400, cors);
+      const deviceHash = await sha256(deviceId);
+      const timestamp = now();
+      const existing = await env.DB.prepare("SELECT id FROM account_devices WHERE account_id = ? AND device_id_hash = ? AND revoked_at IS NULL").bind(account.id, deviceHash).first();
+      if (!existing) {
+        const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM account_devices WHERE account_id = ? AND revoked_at IS NULL").bind(account.id).first();
+        if (Number(count && count.count || 0) >= 20) return json({ ok: false, error: "Tu as atteint la limite de 20 appareils reconnus. Retire un ancien appareil depuis les paramètres de sécurité." }, 409, cors);
+        await env.DB.prepare("INSERT INTO account_devices (id, account_id, device_id_hash, device_name, created_at, last_seen_at) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(crypto.randomUUID(), account.id, deviceHash, deviceName, timestamp, timestamp).run();
+      } else {
+        await env.DB.prepare("UPDATE account_devices SET device_name = ?, last_seen_at = ? WHERE id = ? AND account_id = ?")
+          .bind(deviceName, timestamp, existing.id, account.id).run();
+      }
+      return json({ ok: true, recognized: true, message: "Cet appareil est maintenant reconnu." }, 200, cors);
+    }
+
     if (route === "/me" && request.method === "GET") {
       const account = await authenticatedAccount(request, env);
       if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
