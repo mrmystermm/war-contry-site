@@ -12,6 +12,3 @@ CREATE TABLE IF NOT EXISTS calendar_claims (
 
 CREATE INDEX IF NOT EXISTS idx_calendar_claims_pending
   ON calendar_claims(account_id, calendar_year, delivered_at);
-
--- Le délai permet de reprendre une livraison si le serveur s'est arrêté pendant le traitement.
-ALTER TABLE vote_rewards ADD COLUMN delivery_started_at INTEGER;
