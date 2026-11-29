@@ -6,6 +6,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   const button = document.getElementById("minecraft-link-submit");
   const input = document.getElementById("minecraft-link-code");
   const linkedAccount = document.getElementById("minecraft-linked-account");
+  const ipInput = document.getElementById("minecraft-ip-code");
+  const ipButton = document.getElementById("minecraft-ip-submit");
+  const ipNotice = document.getElementById("minecraft-ip-notice");
+
+  function showIpNotice(message, type = "") {
+    ipNotice.textContent = message;
+    ipNotice.className = type ? "notice " + type : "notice";
+  }
+
 
   if (!token) {
     location.href = "connexion.html";
@@ -70,6 +79,34 @@ document.addEventListener("DOMContentLoaded", async () => {
     } catch (error) {
       showNotice(error.message || "Erreur lors de la liaison.", "error");
       button.disabled = false;
+    }
+  });
+
+  ipButton.addEventListener("click", async () => {
+    const code = ipInput.value.trim();
+    if (!/^\d{8}$/.test(code)) {
+      showIpNotice("Saisis le code à 8 chiffres affiché en jeu.", "error");
+      return;
+    }
+    ipButton.disabled = true;
+    showIpNotice("Validation en cours…");
+    try {
+      const response = await fetch(MINECRAFT_API + "/minecraft-ip-verification-redeem", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + token
+        },
+        body: JSON.stringify({ code })
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error(result.error || "La validation a échoué.");
+      ipInput.disabled = true;
+      showIpNotice("Nouvelle IP autorisée ! Retourne sur Minecraft.");
+      ipButton.textContent = "Connexion autorisée";
+    } catch (error) {
+      showIpNotice(error.message || "Erreur lors de la validation.", "error");
+      ipButton.disabled = false;
     }
   });
 
