@@ -3,6 +3,27 @@ const $=id=>document.getElementById(id);
 function show(message,type=""){const e=$("notice");if(e){e.textContent=message;e.className="notice "+type}}
 async function call(path,data){const r=await fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw Error(d.error||"Une erreur est survenue.");return d}
 const token=()=>new URLSearchParams(location.search).get("token")||"";
+async function registerCurrentDevice(accountToken){
+ try{
+  let deviceId=localStorage.getItem("wc_device_id");
+  if(!deviceId){
+   const bytes=crypto.getRandomValues(new Uint8Array(32));
+   deviceId=btoa(String.fromCharCode(...bytes)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/g,"");
+   localStorage.setItem("wc_device_id",deviceId);
+  }
+  const ua=navigator.userAgent||"";
+  let deviceName="Ordinateur";
+  if(/Windows/i.test(ua))deviceName="PC Windows";
+  else if(/Macintosh|Mac OS/i.test(ua))deviceName="Mac";
+  else if(/Linux/i.test(ua))deviceName="PC Linux";
+  else if(/Android/i.test(ua))deviceName="Appareil Android";
+  else if(/iPhone|iPad/i.test(ua))deviceName="Appareil Apple";
+  await fetch(API+"/device-register",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+accountToken},body:JSON.stringify({deviceId,deviceName}),cache:"no-store"});
+ }catch(e){
+  // La reconnaissance de l'appareil est facultative; ne bloque pas la connexion.
+ }
+}
+
 let registrationCheckRunning=false;
 async function refreshRegistrationState(){
  const form=$("register-form");
@@ -39,7 +60,7 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  const bind=(id,path,payload,done)=>{const f=$(id);if(!f)return;f.addEventListener("submit",async e=>{e.preventDefault();show("Traitement en cours…");try{const d=await call(path,payload());show(d.message||"Opération réussie.","ok");if(done)done(d)}catch(x){show(x.message,"error")}})};
  bind("register-form","/register",()=>({username:$("username").value,email:$("email").value,password:$("password").value}),async d=>{const email=$("email").value.trim();const message=d.message||"E-mail envoyé ! Vérifie ta boîte mail.";show(message,"ok");if(message.includes("n'a pas pu être envoyé"))return;const form=$("register-form");if(form){const button=form.querySelector("button");if(button){button.disabled=true;button.textContent="Redirection vers la connexion…"}}window.setTimeout(()=>{const target=new URL("./connexion.html",window.location.href);target.searchParams.set("inscription","envoyee");target.searchParams.set("email",email);window.location.replace(target.href)},4500)});
- bind("login-form","/login",()=>({email:$("email").value,password:$("password").value}),d=>{if(d.requires2FA){location.href="code-connexion.html?challenge="+encodeURIComponent(d.challengeId);return}localStorage.setItem("wc_account_token",d.token);location.href="mon-compte.html"});
+ bind("login-form","/login",()=>({email:$("email").value,password:$("password").value}),async d=>{if(d.requires2FA){location.href="code-connexion.html?challenge="+encodeURIComponent(d.challengeId);return}localStorage.setItem("wc_account_token",d.token);await registerCurrentDevice(d.token);location.href="mon-compte.html"});
  bind("forgot-form","/forgot-password",()=>({email:$("email").value}),()=> $("forgot-form").reset());
  bind("reset-form","/reset-password",()=>({token:token(),password:$("password").value}),()=> $("reset-form").reset());
  const v=$("verify-action");
