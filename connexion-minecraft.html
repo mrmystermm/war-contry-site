@@ -12,5 +12,13 @@
 <button class="primary" id="minecraft-link-submit" type="button">Lier mon compte Minecraft</button>
 <div id="minecraft-link-notice" class="notice" role="status" aria-live="polite">Vérifie que tu es connecté à ton compte War Contry sur ce site.</div>
 </div>
+<h2>Vérifier une nouvelle adresse IP</h2>
+<p>Si tu te connectes depuis une nouvelle adresse IP, le serveur affichera un code. Saisis-le ici après t’être connecté à ton compte War Contry.</p>
+<div class="danger-zone" style="border-color:var(--line);background:#091422">
+<label class="field"><span>Code de vérification de nouvelle IP</span><input id="minecraft-ip-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code à 8 chiffres"></label>
+<small class="field-help">Ce code est temporaire et expire au bout de 5 minutes.</small>
+<button class="primary" id="minecraft-ip-submit" type="button">Autoriser cette connexion</button>
+<div id="minecraft-ip-notice" class="notice" role="status" aria-live="polite">Ce formulaire sert uniquement lors d'une connexion depuis une nouvelle IP.</div>
+</div>
 <h2>Compte lié</h2><p id="minecraft-linked-account">Aucun compte Minecraft lié pour le moment.</p>
 </section></div></main><footer>WAR CONTRY · Espace joueur</footer><script src="preferences.js"></script><script src="connexion-minecraft.js"></script></body></html>
