@@ -594,19 +594,19 @@ async function handle(request, env) {
         const timestamp = now();
         const expiredLease = timestamp - 300;
         const pending = await env.DB.prepare(
-          "SELECT id, reward_key, reward_name, tier, month, draw_number FROM vote_rewards WHERE account_id = ? AND (status = 'pending' OR (status = 'delivering' AND CAST(SUBSTR(COALESCE(delivery_reference, ''), 7) AS INTEGER) < ?)) ORDER BY created_at, draw_number LIMIT 20"
+          "SELECT id, reward_key, reward_name, tier, month, draw_number FROM vote_rewards WHERE account_id = ? AND status = 'pending' AND (delivery_reference IS NULL OR (delivery_reference LIKE 'lease:%' AND CAST(SUBSTR(delivery_reference, 7) AS INTEGER) < ?)) ORDER BY created_at, draw_number LIMIT 20"
         ).bind(linked.account_id, expiredLease).all();
         const rewards = pending.results || [];
         for (const reward of rewards) {
           await env.DB.prepare(
-            "UPDATE vote_rewards SET status = 'delivering', delivery_reference = ? WHERE id = ? AND account_id = ? AND (status = 'pending' OR (status = 'delivering' AND CAST(SUBSTR(COALESCE(delivery_reference, ''), 7) AS INTEGER) < ?))"
+            "UPDATE vote_rewards SET delivery_reference = ? WHERE id = ? AND account_id = ? AND status = 'pending' AND (delivery_reference IS NULL OR (delivery_reference LIKE 'lease:%' AND CAST(SUBSTR(delivery_reference, 7) AS INTEGER) < ?))"
           ).bind('lease:' + timestamp, reward.id, linked.account_id, expiredLease).run();
         }
         return json({ ok: true, rewards }, 200, cors);
       }
       const rewardId = String(data.rewardId || "");
       const updated = await env.DB.prepare(
-        "UPDATE vote_rewards SET status = 'delivered', delivered_at = ?, delivery_reference = ? WHERE id = ? AND account_id = ? AND status = 'delivering'"
+        "UPDATE vote_rewards SET status = 'delivered', delivered_at = ?, delivery_reference = ? WHERE id = ? AND account_id = ? AND status = 'pending' AND delivery_reference LIKE 'lease:%'"
       ).bind(now(), "minecraft:" + minecraftUuid, rewardId, linked.account_id).run();
       return json({ ok: true, updated: !!updated.meta && updated.meta.changes === 1 }, 200, cors);
     }
