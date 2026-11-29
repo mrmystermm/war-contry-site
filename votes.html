@@ -222,7 +222,7 @@ async function loadRewards(){
    const name=document.createElement("strong");
    name.textContent=reward.status==="no_reward"?"Aucune récompense":(reward.reward_name||"Récompense");
    const status=document.createElement("span");
-   status.textContent=reward.status==="no_reward"?"Aucun gain":reward.status==="delivered"?"Distribuée en jeu":reward.status==="delivering"?"Distribution en cours":"En attente de distribution";
+   status.textContent=reward.status==="no_reward"?"Aucun gain":reward.status==="delivered"?"Distribuée en jeu":String(reward.delivery_reference||"").startsWith("lease:")?"Distribution en cours":"En attente de distribution";
    top.append(name,status);
    const details=document.createElement("small");
    details.textContent="Tirage n°"+reward.draw_number+" · "+tierNames[Number(reward.tier)||0]+
