@@ -98,6 +98,7 @@ let accountUsername = "";
 let activeSession = null;
 let pollHandle = null;
 let externalCountdownHandle = null;
+const SP_VOTE_COOLDOWN_SECONDS = 90 * 60;
 
 function showStatus(text, success=false){
  const el=$("sp-status");
@@ -280,7 +281,7 @@ async function checkVote(){
   if(!response.ok||!data.ok) throw new Error(data.error||"Vérification impossible.");
   if(data.status==="confirmed"){
    clearInterval(pollHandle);pollHandle=null;
-   showStatus("Vote confirmé pour "+data.pseudo+" !",true);
+   const votedAt=Number(data.voted_at||Math.floor(Date.now()/1000));\n   $("sp-start").dataset.cooldownUntil=String(votedAt+SP_VOTE_COOLDOWN_SECONDS);\n   updateSPButton();\n   showStatus("Vote confirmé pour "+data.pseudo+" !",true);
    $("sp-result").textContent="Merci d’avoir soutenu War Contry ! Ton vote est enregistré sur ton compte.";
    await refreshVotePanels();
     return;
@@ -313,6 +314,31 @@ function formatRemaining(seconds){
  if(hours>0) return hours+" h "+minutes+" min";
  if(minutes>0) return minutes+" min "+secs+" s";
  return secs+" s";
+}
+
+function updateSPButton(){
+ const button=$("sp-start");
+ const now=Math.floor(Date.now()/1000);
+ const until=Number(button.dataset.cooldownUntil||0);
+ const remaining=Math.max(0,until-now);
+ button.disabled=remaining>0;
+ button.textContent=remaining>0?"Disponible dans "+formatRemaining(remaining):"Préparer mon vote";
+ if(remaining>0) showStatus("Tu as déjà voté sur Serveur Privé. Prochain vote dans "+formatRemaining(remaining)+".");
+}
+async function loadSPCooldown(){
+ const button=$("sp-start");
+ try{
+  const response=await fetch(API_BASE+"/sp/cooldown",{headers:authHeaders(),cache:"no-store"});
+  const data=await response.json();
+  if(!response.ok||!data.ok) throw new Error(data.error||"Délai de vote indisponible.");
+  button.dataset.cooldownUntil=String(data.next_available_at||0);
+  button.dataset.cooldownLoaded="yes";
+  updateSPButton();
+ }catch(error){
+  button.disabled=true;
+  button.textContent="Délai indisponible";
+  showStatus("Impossible de vérifier le délai du vote privé. Actualise la page.");
+ }
 }
 
 function updateExternalButtons(){
@@ -420,6 +446,8 @@ $("sp-form").addEventListener("submit",async event=>{
   return;
  }
  clearInterval(pollHandle);
+ const cooldownRemaining=Math.max(0,Number($("sp-start").dataset.cooldownUntil||0)-Math.floor(Date.now()/1000));
+ if(cooldownRemaining>0){updateSPButton();return;}
  const voteWindow=window.open("about:blank","_blank");
  if(voteWindow) voteWindow.opener=null;
  $("sp-start").disabled=true;
@@ -452,7 +480,7 @@ $("sp-form").addEventListener("submit",async event=>{
   if(voteWindow) voteWindow.close();
   showStatus(error.message||"Erreur de connexion.");
  }finally{
-  $("sp-start").disabled=false;
+  updateSPButton();
  }
 });
 
