@@ -281,7 +281,10 @@ async function checkVote(){
   if(!response.ok||!data.ok) throw new Error(data.error||"Vérification impossible.");
   if(data.status==="confirmed"){
    clearInterval(pollHandle);pollHandle=null;
-   const votedAt=Number(data.voted_at||Math.floor(Date.now()/1000));\n   $("sp-start").dataset.cooldownUntil=String(votedAt+SP_VOTE_COOLDOWN_SECONDS);\n   updateSPButton();\n   showStatus("Vote confirmé pour "+data.pseudo+" !",true);
+   const votedAt=Number(data.voted_at||Math.floor(Date.now()/1000));
+   $("sp-start").dataset.cooldownUntil=String(votedAt+SP_VOTE_COOLDOWN_SECONDS);
+   updateSPButton();
+   showStatus("Vote confirmé pour "+data.pseudo+" !",true);
    $("sp-result").textContent="Merci d’avoir soutenu War Contry ! Ton vote est enregistré sur ton compte.";
    await refreshVotePanels();
     return;
