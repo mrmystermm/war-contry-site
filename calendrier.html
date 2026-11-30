@@ -1,12 +1,12 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>War Contry — Calendrier de l'Avent 2026</title><meta name="description" content="Ouvre une case par jour du 1er au 24 décembre 2026 sur War Contry."><meta name="theme-color" content="#060d1a"><link rel="icon" href="assets/favicon.png"><meta property="og:image" content="assets/banniere-war-contry.png"><link rel="stylesheet" href="style.css"></head><body>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>War Contry — Calendrier de l'Avent 2026</title><meta name="description" content="Ouvre une case par jour du 1er au 24 décembre 2026 sur War Contry."><meta name="theme-color" content="#060d1a"><meta property="og:image" content="assets/banniere-war-contry.png"><link rel="stylesheet" href="style.css"><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/favicon.png"></head><body>
 <div class="cal-bg"></div>
-<nav class="nav"><div class="nav-in"><a class="brand" href="index.html"><img src="assets/favicon.png" alt=""><span>WAR CONTRY</span></a><div class="links"><a href="index.html">Événement de Noël</a><a href="calendrier.html" class="cta on">🎁 Calendrier de l'Avent</a><a href="votes.html">🗳️ Votes</a><a href="connexion.html">👤 Connexion</a></div></div></nav>
-<header class="page-head"><span class="eyebrow">❄ Noël 2026</span><h1>Calendrier de l'Avent</h1><p>Une case par jour. Des surprises t'attendent…</p><div class="date" id="dateLabel"></div></header>
+<nav class="nav"><div class="nav-in"><a class="brand" href="index.html"><img src="assets/favicon.png" alt=""><span>WAR CONTRY</span></a><div class="links"><a href="index.html">Événement de Noël</a><a href="calendrier.html" class="cta on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>Calendrier de l'Avent</a><a href="votes.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7z"/><path d="M22 19H2"/></svg>Votes</a><a href="connexion.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Connexion</a></div></div></nav>
+<header class="page-head"><span class="eyebrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M4.93 4.93l14.14 14.14"/><path d="M2 12h20"/><path d="M19.07 4.93 4.93 19.07"/><path d="m9.5 3.5 2.5 2.5 2.5-2.5"/><path d="m9.5 20.5 2.5-2.5 2.5 2.5"/></svg>Noël 2026</span><h1>Calendrier de l'Avent</h1><p>Une case par jour. Des surprises t'attendent…</p><div class="date" id="dateLabel"></div></header>
 <main><div class="grid" id="calendar"></div>
 <p class="note">Une case passée ne peut pas être ouverte plus tard. Les cases futures restent verrouillées.</p>
 </main>
 <footer><b>WAR CONTRY</b><br>Événement de Noël 2026</footer>
-<div class="modal" id="modal"><div class="box"><h2 id="modalTitle">Case du jour 🎁</h2><p id="modalText"></p><p id="claimStatus" role="status"></p><div class="actions"><button id="claimButton" type="button">Réclamer la récompense</button><button class="secondary" id="cancel" type="button">Fermer</button></div></div></div>
+<div class="modal" id="modal"><div class="box"><h2 id="modalTitle">Case du jour</h2><p id="modalText"></p><p id="claimStatus" role="status"></p><div class="actions"><button id="claimButton" type="button">Réclamer la récompense</button><button class="secondary" id="cancel" type="button">Fermer</button></div></div></div>
 <script src="snow.js"></script>
 <script>
 const year=2026,month=11;
@@ -18,16 +18,37 @@ else if(localToday>end)$('dateLabel').textContent='Calendrier terminé — merci
 else $('dateLabel').textContent='Aujourd’hui : '+localToday.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
 // Ordre mélangé fixe : tous les joueurs voient les cases au même emplacement.
 const shuffledDays=[3,16,20,1,12,7,23,5,18,10,2,14,21,8,24,4,17,11,6,19,13,22,9,15];
-for(const day of shuffledDays){
- const d=new Date(year,month,day),tile=document.createElement('button');
- tile.type='button';tile.className='tile';
- const past=localToday>d,future=localToday<d,isToday=+d===+localToday;
- let icon='🎁',hint='Ouvrir aujourd’hui';
- if(past){tile.classList.add('missed');icon='🔒';hint='Manquée';tile.disabled=true}
- else if(future){icon='🔒';hint='Pas encore';tile.disabled=true}
- else tile.classList.add('today');
+const ICONS={
+ gift:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>',
+ lock:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+ check:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+};
+// Cases déjà ouvertes : mémorisées par compte sur cet appareil, puis synchronisées avec les réclamations du serveur.
+const accountToken=localStorage.getItem('wc_account_token');
+const OPENED_KEY='wc_calendar_opened_'+(accountToken?accountToken.slice(-12):'invite');
+const opened=new Set();
+try{(JSON.parse(localStorage.getItem(OPENED_KEY)||'[]')).forEach(n=>opened.add(Number(n)))}catch(e){}
+function rememberOpened(day){
+ opened.add(day);
+ try{localStorage.setItem(OPENED_KEY,JSON.stringify([...opened]))}catch(e){}
+ paintTile(day);
+}
+const tiles={};
+function paintTile(day){
+ const tile=tiles[day],d=new Date(year,month,day);
+ const past=localToday>d,future=localToday<d,isToday=+d===+localToday,isOpen=opened.has(day)&&!future;
+ let icon=ICONS.gift,hint='Ouvrir aujourd’hui';
+ tile.className='tile';tile.disabled=false;tile.onclick=null;
+ if(isOpen){tile.classList.add('open');icon=ICONS.check;hint='Ouverte';tile.onclick=()=>openModal(day)}
+ else if(past){tile.classList.add('missed');icon=ICONS.lock;hint='Manquée';tile.disabled=true}
+ else if(future){icon=ICONS.lock;hint='Pas encore';tile.disabled=true}
+ else{tile.classList.add('today');tile.onclick=()=>openModal(day)}
  tile.innerHTML='<span class="num">'+String(day).padStart(2,'0')+'</span><span class="gift">'+icon+'</span><span class="hint">'+hint+'</span>';
- if(isToday)tile.onclick=()=>openModal(day);
+}
+for(const day of shuffledDays){
+ const tile=document.createElement('button');
+ tile.type='button';tiles[day]=tile;
+ paintTile(day);
  calendar.appendChild(tile);
 }
 const ACCOUNT_API='https://warcontry-accounts.mr-mystermm.workers.dev';
@@ -43,11 +64,14 @@ const CALENDAR_REWARDS={
 let openedDay=null;
 function openModal(day){
  openedDay=day;
- $('modalTitle').textContent='Case '+day+' 🎁';
+ rememberOpened(day);
+ const isToday=+new Date(year,month,day)===+localToday;
+ $('modalTitle').textContent='Case '+day;
  $('modalText').textContent='Récompense : '+CALENDAR_REWARDS[day]+'. Réclame-la ici, puis connecte-toi au serveur et utilise /calendar pour la recevoir en jeu.';
  $('claimStatus').textContent='';
  $('claimButton').disabled=false;
- $('claimButton').hidden=false;
+ $('claimButton').textContent='Réclamer la récompense';
+ $('claimButton').hidden=!isToday;
  modal.classList.add('show');
  loadClaimStatus(day);
 }
@@ -89,5 +113,16 @@ $('claimButton').onclick=async()=>{
   $('claimStatus').textContent=error.message||'Une erreur est survenue.';
  }
 };
+async function syncOpenedTiles(){
+ if(!accountToken)return;
+ try{
+  const response=await fetch(ACCOUNT_API+'/calendar/claims',{headers:{Authorization:'Bearer '+accountToken},cache:'no-store'});
+  const data=await response.json();
+  if(!response.ok||!data.ok)return;
+  (data.claims||[]).forEach(entry=>{const n=Number(entry.day);if(tiles[n]){opened.add(n);paintTile(n)}});
+  try{localStorage.setItem(OPENED_KEY,JSON.stringify([...opened]))}catch(e){}
+ }catch(error){}
+}
+syncOpenedTiles();
 $('cancel').onclick=()=>modal.classList.remove('show');
 </script><script src="auth-nav.js"></script><script src="preferences.js"></script></body></html>

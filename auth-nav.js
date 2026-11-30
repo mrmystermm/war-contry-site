@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   const response=await fetch(WC_AUTH_API+"/me",{headers:{Authorization:"Bearer "+token},cache:"no-store"});
   const data=await response.json();
   if(!response.ok||!data.ok)throw new Error("Session expirée");
-  link.textContent="👤 Mon compte";
+  link.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'+"Mon compte";
   link.href="mon-compte.html";
  }catch(error){localStorage.removeItem("wc_account_token");}
 });

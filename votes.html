@@ -3,54 +3,54 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>War Contry — Votes</title><meta name="description" content="Vote pour War Contry et soutiens le serveur.">
-<meta name="theme-color" content="#060d1a"><link rel="icon" href="assets/favicon.png"><link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#060d1a"><link rel="stylesheet" href="style.css">
 <style>
 .vote-intro{max-width:850px;margin:28px auto 0;padding:0 20px;text-align:center}.vote-intro p{color:var(--muted)}
 .vote-sites{max-width:1120px;margin:34px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:18px}
-.vote-site,.vote-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}.vote-site h2,.vote-panel h2{font-family:var(--serif);color:var(--gold);margin:0 0 8px;font-size:23px}
+.vote-site,.vote-panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px}.vote-site h2,.vote-panel h2{font-family:var(--serif);color:var(--gold);margin:0 0 8px;font-size:23px}
 .vote-site p{color:#cbd5e3;min-height:48px;font-size:14px}.vote-status{font-size:13px;color:var(--muted);margin:14px 0;min-height:20px}
-.vote-link,.vote-action{display:inline-block;padding:10px 16px;border:0;border-radius:9px;background:linear-gradient(180deg,#f7d27f,var(--gold2));color:#241a06;text-decoration:none;font-weight:700;cursor:pointer;font:inherit;font-size:14px}
+.vote-link,.vote-action{display:inline-flex;align-items:center;padding:10px 16px;border:0;border-radius:4px;background:var(--gold);color:#1d1505;text-decoration:none;font-weight:700;cursor:pointer;font:inherit;font-size:14px}
 .vote-panels{max-width:1120px;margin:24px auto 0;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-.vote-panel p{color:#cbd5e3;font-size:14px}.vote-note{max-width:1080px;margin:22px auto;padding:16px 20px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px}
-.vote-form{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.vote-form input{flex:1;min-width:140px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#0a1422;color:#fff}
-.vote-result{font-size:13px;color:#e8d7ae;margin-top:12px;line-height:1.5}.vote-status.success{color:#22c55e;font-weight:700}.vote-site .vote-action:disabled{opacity:.55;cursor:not-allowed;filter:grayscale(.8)}
+.vote-panel p{color:#cbd5e3;font-size:14px}.vote-note{max-width:1080px;margin:22px auto;padding:16px 20px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-size:13px}
+.vote-form{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.vote-form input{flex:1;min-width:140px;padding:10px;border-radius:4px;border:1px solid var(--line);background:#0a1422;color:#fff}
+.vote-result{font-size:13px;color:#e8d7ae;margin-top:12px;line-height:1.5}.vote-status.success{color:#4cc07a;font-weight:700}.vote-site .vote-action:disabled{opacity:.5;cursor:not-allowed}
 .leaderboard-wrap{margin-top:16px;overflow-x:auto}.leaderboard-table{width:100%;border-collapse:collapse;font-size:14px}
 .leaderboard-table th,.leaderboard-table td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line)}
 .leaderboard-table th{color:var(--gold);font-weight:700}.leaderboard-table td:last-child,.leaderboard-table th:last-child{text-align:right;font-variant-numeric:tabular-nums}
-.leaderboard-rank{width:48px;color:var(--gold);font-weight:700}
+.leaderboard-rank{width:48px;color:var(--gold);font-weight:700}.leaderboard-rank.rank-1{color:#e6c35c}.leaderboard-rank.rank-2{color:#c7d0dc}.leaderboard-rank.rank-3{color:#c98a56}.vote-site h2 .ic,.vote-panel h2 .ic,.vote-panel h3 .ic{width:.95em;height:.95em}
 .reward-summary{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
-.reward-stat{flex:1;min-width:110px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0a1422}
+.reward-stat{flex:1;min-width:110px;padding:12px;border:1px solid var(--line);border-radius:4px;background:#0a1422}
 .reward-stat strong{display:block;color:var(--gold);font-size:21px}
 .reward-stat span{color:var(--muted);font-size:12px}
-.reward-progress{height:9px;background:#172437;border-radius:99px;overflow:hidden;margin:10px 0 6px}
-.reward-progress>span{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));width:0}
+.reward-progress{height:9px;background:#172437;border-radius:2px;overflow:hidden;margin:10px 0 6px}
+.reward-progress>span{display:block;height:100%;background:var(--gold);width:0}
 .reward-list{display:grid;gap:9px;margin-top:14px}
-.reward-entry{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0a1422}
+.reward-entry{padding:12px;border:1px solid var(--line);border-radius:4px;background:#0a1422}
 .reward-entry-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .reward-entry strong{color:#f1d18b}
 .reward-entry small{display:block;color:var(--muted);margin-top:5px}
 .reward-empty{color:var(--muted);font-size:13px}.leaderboard-message{color:var(--muted);font-size:13px;margin-top:12px}
 .tier-browser{margin:22px 0 12px;padding-top:16px;border-top:1px solid var(--line)}
 .tier-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
-.tier-tab{padding:9px 6px;border:1px solid var(--line);border-radius:9px;background:#0a1422;color:#cbd5e3;cursor:pointer;font:inherit;font-size:13px}
+.tier-tab{padding:9px 6px;border:1px solid var(--line);border-radius:4px;background:#0a1422;color:#cbd5e3;cursor:pointer;font:inherit;font-size:13px}
 .tier-tab[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:#2a2417}
 .tier-info{color:var(--muted);font-size:13px;margin:8px 0}
 .tier-reward-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
-.tier-reward{padding:11px;border:1px solid var(--line);border-radius:9px;background:#0a1422}
+.tier-reward{padding:11px;border:1px solid var(--line);border-radius:4px;background:#0a1422}
 .tier-reward strong{display:block;color:#f1d18b;font-size:14px}
 .tier-reward span{display:block;color:var(--muted);font-size:12px;margin-top:5px}
 .tier-reward .drop-rate{color:var(--gold);font-weight:700}
 
-</style></head>
+</style><link rel="icon" type="image/png" href="assets/favicon.png"><link rel="shortcut icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/favicon.png"></head>
 <body><div class="cal-bg"></div>
-<nav class="nav"><div class="nav-in"><a class="brand" href="index.html"><img src="assets/favicon.png" alt=""><span>WAR CONTRY</span></a><div class="links"><a href="index.html">Événement de Noël</a><a href="calendrier.html">🎁 Calendrier de l'Avent</a><a href="votes.html" class="cta on">🗳️ Votes</a><a href="connexion.html">👤 Connexion</a></div></div></nav>
-<header class="page-head"><span class="eyebrow">✦ Soutiens War Contry</span><h1>Votes &amp; récompenses</h1><p>Vote sur les plateformes partenaires pour soutenir le serveur.</p></header>
+<nav class="nav"><div class="nav-in"><a class="brand" href="index.html"><img src="assets/favicon.png" alt=""><span>WAR CONTRY</span></a><div class="links"><a href="index.html">Événement de Noël</a><a href="calendrier.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>Calendrier de l'Avent</a><a href="votes.html" class="cta on"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4"/><path d="M5 7c0-1.1.9-2 2-2h10a2 2 0 0 1 2 2v12H5V7z"/><path d="M22 19H2"/></svg>Votes</a><a href="connexion.html"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Connexion</a></div></div></nav>
+<header class="page-head"><span class="eyebrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 10l-5.5 4.8L18 22l-6-3.6L6 22l1.5-7.2L2 10l7.1-1.1z"/></svg>Soutiens War Contry</span><h1>Votes &amp; récompenses</h1><p>Vote sur les plateformes partenaires pour soutenir le serveur.</p></header>
 <section class="vote-intro"><p id="vote-account-message">Connecte-toi à ton compte War Contry pour voter. Ton pseudo Minecraft sera récupéré automatiquement.</p></section>
 <main>
 <section class="vote-sites" aria-label="Sites de vote">
-<article class="vote-site"><h2>Planet Minecraft</h2><p>Soutiens War Contry sur Planet Minecraft.</p><form class="vote-form external-vote-form" data-platform="planet-minecraft" data-url="https://www.planetminecraft.com/server/war-contry/vote/"><input class="external-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" type="submit">Ouvrir et participer ↗</button></form><div class="vote-status external-status" aria-live="polite"> </div></article>
-<article class="vote-site"><h2>Serveur Minecraft</h2><p>Ajoute ton vote sur la liste Serveur Minecraft.</p><form class="vote-form external-vote-form" data-platform="serveur-minecraft" data-url="https://serveur-minecraft.com/6077"><input class="external-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" type="submit">Ouvrir et participer ↗</button></form><div class="vote-status external-status" aria-live="polite"> </div></article>
-<article class="vote-site"><h2>Minecraft IP List</h2><p>Retrouve War Contry dans la liste Minecraft IP List.</p><form class="vote-form external-vote-form" data-platform="minecraft-ip-list" data-url="https://www.minecraftiplist.com/server/WarContry-45835"><input class="external-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" type="submit">Ouvrir et participer ↗</button></form><div class="vote-status external-status" aria-live="polite"> </div></article>
+<article class="vote-site"><h2>Planet Minecraft</h2><p>Soutiens War Contry sur Planet Minecraft.</p><form class="vote-form external-vote-form" data-platform="planet-minecraft" data-url="https://www.planetminecraft.com/server/war-contry/vote/"><input class="external-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" type="submit">Ouvrir et participer<svg class="ic r" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button></form><div class="vote-status external-status" aria-live="polite"> </div></article>
+<article class="vote-site"><h2>Serveur Minecraft</h2><p>Ajoute ton vote sur la liste Serveur Minecraft.</p><form class="vote-form external-vote-form" data-platform="serveur-minecraft" data-url="https://serveur-minecraft.com/6077"><input class="external-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" type="submit">Ouvrir et participer<svg class="ic r" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button></form><div class="vote-status external-status" aria-live="polite"> </div></article>
+<article class="vote-site"><h2>Minecraft IP List</h2><p>Retrouve War Contry dans la liste Minecraft IP List.</p><form class="vote-form external-vote-form" data-platform="minecraft-ip-list" data-url="https://www.minecraftiplist.com/server/WarContry-45835"><input class="external-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" type="submit">Ouvrir et participer<svg class="ic r" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></button></form><div class="vote-status external-status" aria-live="polite"> </div></article>
 <article class="vote-site" id="serveur-prive">
 <h2>Serveur Privé</h2><p>Entre ton pseudo Minecraft, puis utilise le bouton pour générer un lien de vote sécurisé.</p>
 <form class="vote-form" id="sp-form"><input id="sp-pseudo" maxlength="16" minlength="3" autocomplete="off" placeholder="Pseudo Minecraft" required><button class="vote-action" id="sp-start" type="submit">Préparer mon vote</button></form>
@@ -60,7 +60,7 @@
 <section class="vote-panels">
 
 <article class="vote-panel" id="my-rewards">
-<h2>🎁 Tes récompenses</h2>
+<h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>Tes récompenses</h2>
 <p id="rewards-message">Connecte-toi pour consulter tes récompenses et ta progression du mois.</p>
 <div class="reward-summary">
   <div class="reward-stat"><strong id="reward-vote-count">—</strong><span>Votes ce mois-ci</span></div>
@@ -70,7 +70,7 @@
 <div class="reward-progress"><span id="reward-progress-bar"></span></div>
 <p id="reward-progress-label" class="reward-empty">La progression apparaîtra ici.</p>
 <div class="tier-browser" aria-label="Catalogue des récompenses par palier">
- <h3>🎯 Catalogue des paliers</h3>
+ <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>Catalogue des paliers</h3>
  <p class="tier-info">Sélectionne un palier pour découvrir les récompenses disponibles et leurs probabilités de drop.</p>
  <div class="tier-tabs" id="tier-tabs" role="group" aria-label="Choisir un palier">
   <button type="button" class="tier-tab" data-tier="0" aria-pressed="true">Palier 0</button>
@@ -85,7 +85,7 @@
 </div>
 <div id="reward-list" class="reward-list"><p class="reward-empty">Aucun historique chargé.</p></div>
 </article>
-<article class="vote-panel" id="monthly-leaderboard"><h2>🏆 Classement mensuel</h2><p id="leaderboard-month">Chargement du classement…</p><div class="leaderboard-wrap"><table class="leaderboard-table"><thead><tr><th>Rang</th><th>Joueur</th><th>Nombre de votes</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="3">Chargement…</td></tr></tbody></table></div><div class="leaderboard-message" id="leaderboard-message" aria-live="polite"></div></article>
+<article class="vote-panel" id="monthly-leaderboard"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>Classement mensuel</h2><p id="leaderboard-month">Chargement du classement…</p><div class="leaderboard-wrap"><table class="leaderboard-table"><thead><tr><th>Rang</th><th>Joueur</th><th>Nombre de votes</th></tr></thead><tbody id="leaderboard-body"><tr><td colspan="3">Chargement…</td></tr></tbody></table></div><div class="leaderboard-message" id="leaderboard-message" aria-live="polite"></div></article>
 </section>
 
 </main><footer><b>WAR CONTRY</b><br>Votes communautaires · Merci de soutenir le serveur !</footer>
@@ -128,7 +128,7 @@ async function loadLeaderboard(){
   }
   data.leaderboard.forEach(entry=>{
    const row=document.createElement("tr");const rank=document.createElement("td");
-   rank.className="leaderboard-rank";rank.textContent=entry.rank===1?"🥇":entry.rank===2?"🥈":entry.rank===3?"🥉":String(entry.rank);
+   rank.className="leaderboard-rank";rank.textContent=String(entry.rank);if(entry.rank<=3)rank.classList.add("rank-"+entry.rank);
    const player=document.createElement("td");player.textContent=entry.pseudo;
    const total=document.createElement("td");total.textContent=String(entry.total);
    row.append(rank,player,total);body.appendChild(row);
@@ -280,7 +280,7 @@ async function checkVote(){
   if(!response.ok||!data.ok) throw new Error(data.error||"Vérification impossible.");
   if(data.status==="confirmed"){
    clearInterval(pollHandle);pollHandle=null;
-   showStatus("✓ Vote confirmé pour "+data.pseudo+" !",true);
+   showStatus("Vote confirmé pour "+data.pseudo+" !",true);
    $("sp-result").textContent="Merci d’avoir soutenu War Contry ! Ton vote est enregistré sur ton compte.";
    await refreshVotePanels();
     return;
@@ -325,7 +325,7 @@ function updateExternalButtons(){
   const participationUntil=Number(form.dataset.participationUntil||0);
   const participationRemaining=Math.max(0,participationUntil-now);
   button.disabled=remaining>0;
-  button.textContent=remaining>0?"Disponible dans "+formatRemaining(remaining):"Ouvrir et participer ↗";
+  button.textContent=remaining>0?"Disponible dans "+formatRemaining(remaining):"Ouvrir et participer";
   if(participationRemaining>0){
    status.textContent="Merci de patienter encore "+participationRemaining+" seconde"+(participationRemaining>1?"s":"")+"…";
   }else if(form.dataset.participationUntil){
