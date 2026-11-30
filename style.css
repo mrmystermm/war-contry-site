@@ -44,7 +44,7 @@ section.blk{max-width:1120px;margin:auto;padding:84px 20px 0}
 .card a.more{display:inline-flex;align-items:center;margin-top:14px;color:var(--gold);font-weight:700;text-decoration:none}
 .pic.castle{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/hero_wina_120120.png");background-size:210%;background-position:52% 6%}
 .pic.gifts{background-image:url("images/calendrier-avent.webp");background-size:cover;background-position:center}
-.pic.sleigh{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg");background-size:330%;background-position:92% 2%}
+.pic.sleigh{background-image:url("images/evenements-minijeux.webp");background-size:cover;background-position:center}
 .pic.loot{background-image:url("images/recompenses-chests.webp");background-size:cover;background-position:center}
 .pic.tree{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter2-120120.jpeg");background-size:190%;background-position:10% 35%}
 .pic.snow{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-header.jpg");background-size:330%;background-position:100% 72%}
