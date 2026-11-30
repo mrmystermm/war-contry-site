@@ -16,7 +16,7 @@ img{max-width:100%;display:block}a{color:inherit}
 .links a.on{color:var(--gold)}
 .links a.cta{background:var(--gold);color:#1d1505}
 .links a.cta:hover{background:#e2b95e}
-.hero{position:relative;min-height:84vh;display:grid;place-items:center;text-align:center;padding:80px 20px;background:linear-gradient(180deg,rgba(8,16,28,.5),rgba(8,16,28,.6) 60%,var(--ink)),url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg") center/cover}
+.hero{position:relative;min-height:84vh;display:grid;place-items:center;text-align:center;padding:80px 20px;background:linear-gradient(180deg,rgba(8,16,28,.5),rgba(8,16,28,.6) 60%,var(--ink)),url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/hero_wina_120120.png") center/cover}
 .eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
 .hero h1,.page-head h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,7vw,76px);line-height:1.05;margin:0 0 18px;text-shadow:0 2px 14px #000a}
 .hero h1 em{font-style:normal;color:var(--gold)}
@@ -43,9 +43,9 @@ section.blk{max-width:1120px;margin:auto;padding:84px 20px 0}
 .card p{margin:0;color:#c4cfde;font-size:16px}
 .card a.more{display:inline-flex;align-items:center;margin-top:14px;color:var(--gold);font-weight:700;text-decoration:none}
 .pic.castle{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/hero_wina_120120.png");background-size:210%;background-position:52% 6%}
-.pic.gifts{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-header.jpg");background-size:280%;background-position:8% 96%}
+.pic.gifts{background-image:url("https://cdn.pixabay.com/photo/2014/11/06/23/09/advent-calendar-520063_1280.jpg");background-size:cover;background-position:center}
 .pic.sleigh{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg");background-size:330%;background-position:92% 2%}
-.pic.loot{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-ingame.jpg");background-size:300%;background-position:78% 94%}
+.pic.loot{background-image:url("https://cdn.modrinth.com/data/kBJoPbiG/images/fbeb3574d38b8be8f109f4d0c4cabfc84bca96db.png");background-size:cover;background-position:center}
 .pic.tree{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter2-120120.jpeg");background-size:190%;background-position:10% 35%}
 .pic.snow{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-header.jpg");background-size:330%;background-position:100% 72%}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
