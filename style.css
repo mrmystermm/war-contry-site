@@ -16,7 +16,7 @@ img{max-width:100%;display:block}a{color:inherit}
 .links a.on{color:var(--gold)}
 .links a.cta{background:var(--gold);color:#1d1505}
 .links a.cta:hover{background:#e2b95e}
-.hero{position:relative;min-height:84vh;display:grid;place-items:center;text-align:center;padding:80px 20px;background:linear-gradient(180deg,rgba(8,16,28,.5),rgba(8,16,28,.6) 60%,var(--ink)),url("https://images.unsplash.com/photo-1771780365669-63fa59d35312?auto=format&fit=crop&w=2400&q=85") center/cover}
+.hero{position:relative;min-height:84vh;display:grid;place-items:center;text-align:center;padding:80px 20px;background:linear-gradient(180deg,rgba(8,16,28,.5),rgba(8,16,28,.6) 60%,var(--ink)),url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg") center/cover}
 .eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
 .hero h1,.page-head h1{font-family:var(--serif);font-weight:700;font-size:clamp(38px,7vw,76px);line-height:1.05;margin:0 0 18px;text-shadow:0 2px 14px #000a}
 .hero h1 em{font-style:normal;color:var(--gold)}
@@ -42,12 +42,12 @@ section.blk{max-width:1120px;margin:auto;padding:84px 20px 0}
 .card h3{font-family:var(--serif);font-size:20px;margin:0 0 8px;color:var(--gold)}
 .card p{margin:0;color:#c4cfde;font-size:16px}
 .card a.more{display:inline-flex;align-items:center;margin-top:14px;color:var(--gold);font-weight:700;text-decoration:none}
-.pic.castle{background-image:url("https://images.unsplash.com/photo-1767528137321-870256e722b2?auto=format&fit=crop&w=2400&q=85");background-size:210%;background-position:52% 6%}
-.pic.gifts{background-image:url("https://images.unsplash.com/photo-1767528137321-870256e722b2?auto=format&fit=crop&w=2400&q=85");background-size:280%;background-position:8% 96%}
-.pic.sleigh{background-image:url("https://images.unsplash.com/photo-1767528137321-870256e722b2?auto=format&fit=crop&w=2400&q=85");background-size:330%;background-position:92% 2%}
-.pic.loot{background-image:url("https://images.unsplash.com/photo-1767528137321-870256e722b2?auto=format&fit=crop&w=2400&q=85");background-size:300%;background-position:78% 94%}
-.pic.tree{background-image:url("https://images.unsplash.com/photo-1771780365669-63fa59d35312?auto=format&fit=crop&w=2400&q=85");background-size:190%;background-position:10% 35%}
-.pic.snow{background-image:url("https://images.unsplash.com/photo-1767528137321-870256e722b2?auto=format&fit=crop&w=2400&q=85");background-size:330%;background-position:100% 72%}
+.pic.castle{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/hero_wina_120120.png");background-size:210%;background-position:52% 6%}
+.pic.gifts{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-header.jpg");background-size:280%;background-position:8% 96%}
+.pic.sleigh{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg");background-size:330%;background-position:92% 2%}
+.pic.loot{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-ingame.jpg");background-size:300%;background-position:78% 94%}
+.pic.tree{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter2-120120.jpeg");background-size:190%;background-position:10% 35%}
+.pic.snow{background-image:url("https://www.minecraft.net/content/dam/minecraftnet/games/minecraft/screenshots/igloo-header.jpg");background-size:330%;background-position:100% 72%}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:44px;align-items:center}
 .split img{border-radius:6px;border:1px solid var(--line)}
 .dates{list-style:none;margin:0;padding:0 0 0 22px;border-left:2px solid var(--line)}
@@ -56,13 +56,13 @@ section.blk{max-width:1120px;margin:auto;padding:84px 20px 0}
 .dates b{display:block;font-family:var(--serif);font-size:19px;color:var(--gold)}
 .dates span{color:#cbd5e3}
 .stay{margin:84px auto 0;max-width:1120px;padding:0 20px}
-.stay-in{text-align:center;padding:54px 24px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(rgba(8,16,28,.78),rgba(8,16,28,.9)),url("https://images.unsplash.com/photo-1771780365669-63fa59d35312?auto=format&fit=crop&w=2400&q=85") center 30%/cover}
+.stay-in{text-align:center;padding:54px 24px;border-radius:6px;border:1px solid var(--line);background:linear-gradient(rgba(8,16,28,.78),rgba(8,16,28,.9)),url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg") center 30%/cover}
 .stay h2{font-family:var(--serif);font-size:clamp(26px,4vw,36px);margin:0 0 10px}
 .stay p{max-width:560px;margin:0 auto 22px;color:#d6deea}
 footer{margin-top:84px;padding:34px 20px;text-align:center;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
 footer b{color:var(--gold);font-family:var(--serif);letter-spacing:.12em}
 /* calendrier */
-.cal-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,16,28,.6),rgba(8,16,28,.94)),url("https://images.unsplash.com/photo-1771780365669-63fa59d35312?auto=format&fit=crop&w=2400&q=85") center top/cover}
+.cal-bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,16,28,.6),rgba(8,16,28,.94)),url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg") center top/cover}
 .page-head{text-align:center;padding:64px 20px 10px}
 .page-head h1{font-size:clamp(32px,5.5vw,54px)}
 .page-head p{color:#d6deea;margin:0}
@@ -98,7 +98,7 @@ input{width:100%;padding:12px;border-radius:4px;border:1px solid #4a5b72;backgro
 :root[data-theme="light"] .links a.cta{background:var(--gold);color:#241a06}
 :root[data-theme="light"] .card,:root[data-theme="light"] .vote-site,:root[data-theme="light"] .vote-panel{background:#fff;border-color:#d7dfeb}
 :root[data-theme="light"] .card p,:root[data-theme="light"] .vote-site p,:root[data-theme="light"] .vote-panel p,:root[data-theme="light"] .dates span{color:#536174}
-:root[data-theme="light"] .stay-in{background:linear-gradient(#ffffffc9,#ffffffed),url("https://images.unsplash.com/photo-1771780365669-63fa59d35312?auto=format&fit=crop&w=2400&q=85") center 30%/cover;color:#172235}
+:root[data-theme="light"] .stay-in{background:linear-gradient(#ffffffc9,#ffffffed),url("https://www.minecraft.net/content/dam/minecraftnet/community/fy21/minecraft/heroimages/inline_winter1-120120.jpeg") center 30%/cover;color:#172235}
 :root[data-theme="light"] .stay p{color:#536174}
 :root[data-theme="light"] .tile{background:#fff;color:#172235}:root[data-theme="light"] .tile:hover:not(:disabled){background:#f3f6fa}:root[data-theme="light"] .tile.today{background:#fff8e8}:root[data-theme="light"] .tile.open{background:#e6f4ea;border-color:#58a06f}:root[data-theme="light"] .tile.open .num,:root[data-theme="light"] .tile.open .gift{color:#256a3d}:root[data-theme="light"] .gift{color:#172235}
 :root[data-theme="light"] .tile.missed{background:#e5e9ef}
