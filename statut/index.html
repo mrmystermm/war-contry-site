@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statut des services | War Contry</title>
+<meta name="description" content="État en temps réel des services War Contry : serveur Minecraft, site et services en ligne.">
+<meta name="theme-color" content="#08101c">
+<link rel="icon" href="https://play-warcontry.com/assets/favicon.png">
+<style>
+:root{color-scheme:dark;--bg:#08101c;--panel:#0e1a2b;--line:rgba(212,168,74,.25);--gold:#d4a84a;--text:#ece6d6;--muted:#9aa7ba}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b2b42,var(--bg) 60%);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(900px,calc(100% - 32px));margin:0 auto;padding:54px 0 70px}.brand{text-align:center;color:var(--gold);font-weight:800;letter-spacing:.22em;font-size:13px}.brand img{width:44px;height:44px;margin:0 auto 10px;border-radius:8px}.intro{text-align:center;margin:24px 0 32px}.intro h1{font-family:Georgia,serif;font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 12px}.intro p{color:var(--muted);margin:0}.overall{display:flex;align-items:center;justify-content:center;gap:12px;padding:17px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:20px;font-weight:700}.dot{width:11px;height:11px;border-radius:50%;background:#32c875;box-shadow:0 0 14px currentColor;flex:none}.overall[data-state=warning] .dot{background:#e5ad45}.overall[data-state=error] .dot{background:#e05252}.services{display:grid;gap:12px}.service{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:19px 20px;background:var(--panel);border:1px solid var(--line);border-radius:7px}.service h2{font-size:16px;margin:0 0 3px}.service p{font-size:13px;color:var(--muted);margin:0}.pill{white-space:nowrap;font-size:12px;font-weight:750;padding:5px 10px;border-radius:999px;background:#153b2a;color:#70e1a2}.pill.warning{background:#463518;color:#f1c66c}.pill.error{background:#461f25;color:#ff9292}.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px;margin:14px 2px 30px}.panel{padding:21px;background:var(--panel);border:1px solid var(--line);border-radius:7px;margin-top:16px}.panel h2{font:700 21px Georgia,serif;margin:0 0 12px;color:var(--gold)}.incident{padding:12px 0;border-top:1px solid var(--line)}.incident:first-of-type{border-top:0}.incident strong{display:block}.incident small{color:var(--muted)}.empty{color:var(--muted);font-size:14px}.footer{text-align:center;color:#778397;font-size:12px;margin-top:32px}.footer a{color:var(--gold);text-decoration:none}@media(max-width:520px){.wrap{padding-top:35px}.service{padding:16px;align-items:flex-start}.meta{flex-direction:column;gap:3px}.pill{font-size:11px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand"><img src="https://play-warcontry.com/assets/favicon.png" alt="">WAR CONTRY</div>
+<header class="intro"><h1>État des services</h1><p>Suivi de disponibilité des services War Contry.</p></header>
+<div class="overall" id="overall" data-state="loading"><span class="dot"></span><span id="overall-text">Vérification des services…</span></div>
+<section class="services" id="services" aria-live="polite">
+<div class="service"><div><h2>Serveur Minecraft</h2><p>Connexion au serveur de jeu</p></div><span class="pill warning">Vérification…</span></div>
+</section>
+<div class="meta"><span id="updated">Dernière vérification : —</span><span>Actualisation automatique toutes les 60 secondes</span></div>
+<section class="panel"><h2>Incidents et maintenances</h2><div id="incidents"><p class="empty">Chargement de l'historique…</p></div></section>
+<div class="footer">War Contry · <a href="https://play-warcontry.com/">Retour au site</a></div>
+</main>
+<script>
+const STATUS_API="https://warcontry-status.mr-mystermm.workers.dev";
+const labels={operational:"Opérationnel",maintenance:"Maintenance",outage:"Panne",degraded:"Perturbations",unknown:"Inconnu"};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function pill(status){const cls=status==="operational"?"":status==="maintenance"||status==="degraded"?"warning":"error";return '<span class="pill '+cls+'">'+(labels[status]||labels.unknown)+'</span>'}
+async function refresh(){
+ try{
+  const r=await fetch(STATUS_API+"/status",{cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const data=await r.json();
+  const services=Array.isArray(data.services)?data.services:[];
+  document.getElementById("services").innerHTML=services.map(s=>'<article class="service"><div><h2>'+esc(s.name)+'</h2><p>'+esc(s.description||"")+(s.detail?' · '+esc(s.detail):"")+'</p></div>'+pill(s.status)+'</article>').join("");
+  const states=services.map(s=>s.status);
+  const state=states.includes("outage")?"error":states.includes("maintenance")||states.includes("degraded")?"warning":states.every(s=>s==="operational")?"operational":"warning";
+  const overall=document.getElementById("overall");overall.dataset.state=state;
+  document.getElementById("overall-text").textContent=state==="operational"?"Tous les systèmes sont opérationnels":state==="error"?"Un ou plusieurs services sont en panne": "Des perturbations ou maintenances sont en cours";
+  document.getElementById("updated").textContent="Dernière vérification : "+new Date(data.checkedAt).toLocaleString("fr-FR");
+  const incidents=Array.isArray(data.incidents)?data.incidents:[];
+  document.getElementById("incidents").innerHTML=incidents.length?incidents.map(i=>'<div class="incident"><strong>'+esc(i.title)+'</strong><div>'+esc(i.message)+'</div><small>'+esc(new Date(i.createdAt).toLocaleString("fr-FR"))+' · '+esc(labels[i.status]||i.status)+'</small></div>').join(""):'<p class="empty">Aucun incident ou maintenance récent.</p>';
+ }catch(e){
+  document.getElementById("overall").dataset.state="error";
+  document.getElementById("overall-text").textContent="Impossible de récupérer le statut";
+  document.getElementById("services").innerHTML='<p class="empty">Le service de supervision ne répond pas. Réessaie dans quelques instants.</p>';
+  document.getElementById("updated").textContent="Dernière vérification : "+new Date().toLocaleString("fr-FR");
+ }
+}
+refresh();setInterval(refresh,60000);
+</script>
+</body></html>
