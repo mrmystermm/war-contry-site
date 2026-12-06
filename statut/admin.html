@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administration des maintenances | War Contry</title>
+<meta name="theme-color" content="#08101c">
+<link rel="icon" href="https://play-warcontry.com/assets/favicon.png">
+<style>
+:root{color-scheme:dark;--bg:#08101c;--panel:#0e1a2b;--line:rgba(212,168,74,.25);--gold:#d4a84a;--text:#ece6d6;--muted:#9aa7ba}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#1b2b42,var(--bg) 60%);color:var(--text);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{width:min(760px,calc(100% - 32px));margin:auto;padding:42px 0 64px}.brand{text-align:center;color:var(--gold);font-weight:800;letter-spacing:.2em;font-size:12px}.brand img{display:block;width:42px;height:42px;margin:0 auto 8px;border-radius:8px}header{text-align:center;margin:25px 0 28px}h1{font:700 clamp(30px,5vw,42px)/1.15 Georgia,serif;margin:0 0 9px}header p,.muted{color:var(--muted)}header p{margin:0}.panel{padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin:15px 0}.panel h2{font:700 21px Georgia,serif;color:var(--gold);margin:0 0 15px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;border:1px solid #34445a;border-radius:6px;background:#091423;color:var(--text);padding:11px 12px;font:inherit}textarea{min-height:84px;resize:vertical}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:6px;background:var(--gold);color:#17130a;font-weight:800;padding:11px 16px;font:inherit;cursor:pointer}.btn.secondary{background:#26364c;color:var(--text);border:1px solid #43536a}.btn.danger{background:#51262a;color:#ffb1b1}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.notice{font-size:13px;color:var(--muted);margin:10px 0 0}.status{margin-top:12px;padding:10px 12px;border-radius:6px;background:#17283a;color:#c7d4e5;white-space:pre-wrap}.status.ok{background:#153b2a;color:#8ce5b2}.status.err{background:#461f25;color:#ffaaaa}.maintenance{padding:14px 0;border-top:1px solid var(--line)}.maintenance:first-child{border-top:0}.maintenance strong{display:block}.maintenance small{display:block;color:var(--muted);margin:3px 0 9px}.hidden{display:none}.footer{text-align:center;color:#778397;font-size:12px;margin-top:26px}.footer a{color:var(--gold);text-decoration:none}@media(max-width:560px){.grid{grid-template-columns:1fr}.panel{padding:17px}.wrap{padding-top:30px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand"><img src="https://play-warcontry.com/assets/favicon.png" alt="">WAR CONTRY</div>
+<header><h1>Gestion des maintenances</h1><p>Panneau privé de programmation des maintenances du site et du serveur.</p></header>
+<section class="panel" id="login">
+<h2>Accès administrateur</h2>
+<div class="field"><label for="token">Jeton administrateur Cloudflare</label><input id="token" type="password" autocomplete="off" placeholder="Saisis ton STATUS_ADMIN_TOKEN"></div>
+<div class="actions"><button class="btn" id="connect">Se connecter</button></div>
+<p class="notice">Le jeton reste uniquement dans cette page pendant son utilisation. Il n'est pas enregistré.</p>
+<div id="loginStatus" class="status hidden" role="status"></div>
+</section>
+<div id="admin" class="hidden">
+<section class="panel">
+<h2>Programmer une maintenance</h2>
+<form id="maintenanceForm">
+<div class="field"><label for="scope">Service concerné</label><select id="scope" required><option value="all">Tous les services</option><option value="minecraft">Serveur Minecraft</option><option value="website">Site Internet</option><option value="accounts">Worker des comptes</option><option value="votes">Worker des votes</option></select></div>
+<div class="field"><label for="title">Titre affiché</label><input id="title" maxlength="120" required placeholder="Ex. Maintenance du serveur"></div>
+<div class="field"><label for="message">Message pour les joueurs</label><textarea id="message" maxlength="500" placeholder="Ex. Le serveur sera temporairement inaccessible."></textarea></div>
+<div class="grid">
+<div class="field"><label for="startAt">Début</label><input id="startAt" type="datetime-local" required></div>
+<div class="field"><label for="endAt">Fin estimée</label><input id="endAt" type="datetime-local" required></div>
+</div>
+<p class="notice">Les dates utilisent le fuseau horaire de ton appareil. Durée maximale : 30 jours. La maintenance se termine automatiquement à l'heure prévue.</p>
+<div class="actions"><button class="btn" type="submit">Programmer la maintenance</button><button class="btn secondary" type="button" id="reload">Actualiser la liste</button></div>
+<div id="formStatus" class="status hidden" role="status"></div>
+</form>
+</section>
+<section class="panel"><h2>Maintenances programmées</h2><div id="list"><p class="muted">Chargement…</p></div></section>
+</div>
+<div class="footer"><a href="https://play-warcontry.com/statut/">Voir la page de statut</a> · <a href="https://play-warcontry.com/">Retour au site</a></div>
+</main>
+<script>
+const API="https://warcontry-status.mr-mystermm.workers.dev";
+let adminToken="";
+const $=id=>document.getElementById(id);
+const names={all:"Tous les services",minecraft:"Serveur Minecraft",website:"Site Internet",accounts:"Worker des comptes",votes:"Worker des votes"};
+function show(id,message,type=""){const el=$(id);el.textContent=message;el.className="status"+(type?" "+type:"");}
+async function api(path,method="GET",body){const r=await fetch(API+path,{method,headers:{"Authorization":"Bearer "+adminToken,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});const data=await r.json().catch(()=>({}));if(!r.ok)throw new Error(data.error||"Erreur HTTP "+r.status);return data;}
+function date(value){return new Date(value).toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});}
+async function loadList(){const data=await api("/admin/maintenance");const items=(data.maintenances||[]).filter(m=>Date.parse(m.endAt)>Date.now()).sort((a,b)=>Date.parse(a.startAt)-Date.parse(b.startAt));$("list").innerHTML=items.length?items.map(m=>'<div class="maintenance"><strong>'+escapeHtml(m.title)+'</strong><small>'+escapeHtml(names[m.scope]||m.scope)+' · '+date(m.startAt)+' → '+date(m.endAt)+'</small><div>'+escapeHtml(m.message||"")+'</div><div class="actions"><button class="btn danger" data-delete="'+escapeHtml(m.id)+'">Annuler</button></div></div>').join(""):'<p class="muted">Aucune maintenance à venir ou en cours.</p>';document.querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>cancelMaintenance(b.dataset.delete,b)));}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function cancelMaintenance(id,button){if(!confirm("Annuler cette maintenance ?"))return;button.disabled=true;try{await api("/admin/maintenance","DELETE",{id});await loadList();show("formStatus","Maintenance annulée.","ok");}catch(e){button.disabled=false;show("formStatus",e.message,"err");}}
+$("connect").addEventListener("click",async()=>{const token=$("token").value.trim();if(!token){show("loginStatus","Saisis le jeton administrateur.","err");return;}adminToken=token;$("connect").disabled=true;try{await api("/admin/maintenance");$("login").classList.add("hidden");$("admin").classList.remove("hidden");await loadList();}catch(e){adminToken="";show("loginStatus",e.message,"err");}finally{$("connect").disabled=false;}});
+$("maintenanceForm").addEventListener("submit",async e=>{e.preventDefault();const start=new Date($("startAt").value),end=new Date($("endAt").value);if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||end<=start){show("formStatus","La date de fin doit être après la date de début.","err");return;}const button=e.submitter;button.disabled=true;try{await api("/admin/maintenance","POST",{scope:$("scope").value,title:$("title").value.trim(),message:$("message").value.trim(),startAt:start.toISOString(),endAt:end.toISOString()});$("maintenanceForm").reset();show("formStatus","Maintenance programmée avec succès.","ok");await loadList();}catch(err){show("formStatus",err.message,"err");}finally{button.disabled=false;}});
+$("reload").addEventListener("click",async()=>{try{await loadList();show("formStatus","Liste actualisée.","ok");}catch(e){show("formStatus",e.message,"err");}});
+</script>
+</body></html>
