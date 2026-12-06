@@ -19,7 +19,8 @@
 <div class="service"><div><h2>Serveur Minecraft</h2><p>Connexion au serveur de jeu</p></div><span class="pill warning">Vérification…</span></div>
 </section>
 <div class="meta"><span id="updated">Dernière vérification : —</span><span>Actualisation automatique toutes les 60 secondes</span></div>
-<section class="panel"><h2>Incidents et maintenances</h2><div id="incidents"><p class="empty">Chargement de l'historique…</p></div></section>
+<section class="panel"><h2>Maintenances programmées</h2><div id="maintenances"><p class="empty">Chargement…</p></div></section>
+<section class="panel"><h2>Incidents récents</h2><div id="incidents"><p class="empty">Chargement de l'historique…</p></div></section>
 <div class="footer">War Contry · <a href="https://play-warcontry.com/">Retour au site</a></div>
 </main>
 <script>
@@ -39,8 +40,10 @@ async function refresh(){
   const overall=document.getElementById("overall");overall.dataset.state=state;
   document.getElementById("overall-text").textContent=state==="operational"?"Tous les systèmes sont opérationnels":state==="error"?"Un ou plusieurs services sont en panne": "Des perturbations ou maintenances sont en cours";
   document.getElementById("updated").textContent="Dernière vérification : "+new Date(data.checkedAt).toLocaleString("fr-FR");
+  const maintenances=Array.isArray(data.maintenances)?data.maintenances:[];
+  document.getElementById("maintenances").innerHTML=maintenances.length?maintenances.map(m=>{const active=Date.parse(m.startAt)<=Date.now();const scope=m.scope==="all"?"Tous les services":({minecraft:"Serveur Minecraft",website:"Site Internet",accounts:"Worker des comptes",votes:"Worker des votes"}[m.scope]||m.scope);return '<div class="incident"><strong>'+esc(m.title)+'</strong><div>'+esc(m.message||"Maintenance planifiée")+'</div><small>'+(active?"En cours · fin estimée : ":"Début prévu : ")+esc(new Date(active?m.endAt:m.startAt).toLocaleString("fr-FR"))+' · '+esc(scope)+'</small></div>';}).join(""):'<p class="empty">Aucune maintenance à venir ou en cours.</p>';
   const incidents=Array.isArray(data.incidents)?data.incidents:[];
-  document.getElementById("incidents").innerHTML=incidents.length?incidents.map(i=>'<div class="incident"><strong>'+esc(i.title)+'</strong><div>'+esc(i.message)+'</div><small>'+esc(new Date(i.createdAt).toLocaleString("fr-FR"))+' · '+esc(labels[i.status]||i.status)+'</small></div>').join(""):'<p class="empty">Aucun incident ou maintenance récent.</p>';
+  document.getElementById("incidents").innerHTML=incidents.length?incidents.map(i=>'<div class="incident"><strong>'+esc(i.title)+'</strong><div>'+esc(i.message)+'</div><small>'+esc(new Date(i.createdAt).toLocaleString("fr-FR"))+' · '+esc(labels[i.status]||i.status)+'</small></div>').join(""):'<p class="empty">Aucun incident récent.</p>';
  }catch(e){
   document.getElementById("overall").dataset.state="error";
   document.getElementById("overall-text").textContent="Impossible de récupérer le statut";
