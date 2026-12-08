@@ -16,9 +16,11 @@ const BADGES = {
 };
 function badgeInfo(id) { return BADGES[id] ? { id, ...BADGES[id] } : null; }
 async function checkBadgesAdminSecret(request, env) {
-  const supplied = request.headers.get("X-Badges-Admin-Secret") || "";
-  return !!env.BADGES_ADMIN_SECRET && String(env.BADGES_ADMIN_SECRET).length >= 32
-    && !!supplied && await sha256(supplied) === await sha256(String(env.BADGES_ADMIN_SECRET));
+  const authorization = request.headers.get("Authorization") || "";
+  const supplied = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  const expected = String(env.STATUS_ADMIN_TOKEN || "");
+  return expected.length >= 32 && supplied.length >= 32
+    && await sha256(supplied) === await sha256(expected);
 }
 
 function json(data, status = 200, headers = {}) {
@@ -74,7 +76,7 @@ function siteUrl(env, path) {
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = new Set([String(env.SITE_URL || "").replace(/\/+$/, ""), String(env.SITE_URL || "").replace(/\/+$/, "").replace("://", "://www.")]);
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Minecraft-Link-Secret, X-Badges-Admin-Secret", "Access-Control-Max-Age": "86400" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Minecraft-Link-Secret", "Access-Control-Max-Age": "86400" };
   if (allowed.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
