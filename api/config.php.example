@@ -10,6 +10,11 @@ const DB_PASS = 'MOT_DE_PASSE_MYSQL';
 // php -r "echo password_hash('TON_MOT_DE_PASSE_LONG', PASSWORD_DEFAULT), PHP_EOL;"
 const ADMIN_PASSWORD_HASH = 'COLLE_ICI_LE_HASH_GENERE';
 
+// Secret serveur-à-serveur pour l'administration des badges.
+// Configure la même valeur comme secret BADGES_ADMIN_SECRET dans le Worker Cloudflare.
+const BADGES_WORKER_URL = 'https://warcontry-accounts.mr-mystermm.workers.dev';
+const BADGES_ADMIN_SECRET = 'REMPLACE_PAR_UN_SECRET_ALEATOIRE_DE_64_CARACTERES';
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo instanceof PDO) return $pdo;
