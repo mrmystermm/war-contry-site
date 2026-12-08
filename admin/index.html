@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08111f">
+<title>Administration — War Contry</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;padding:28px;background:#08111f;color:#eef3fb;font:15px system-ui,-apple-system,Segoe UI,sans-serif}main{max-width:1050px;margin:auto}h1{margin:0 0 8px;font-size:30px}h2{margin:0 0 12px;font-size:20px}.muted{color:#aab8ca}.panel{background:#121f31;border:1px solid #293a50;border-radius:14px;padding:22px;margin:18px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}label{display:block;flex:1;min-width:190px}input,select,button{font:inherit;padding:11px 12px;border-radius:8px;border:1px solid #60738b;background:#0b1728;color:#eef3fb}input,select{display:block;width:100%;margin-top:6px}button{background:#c99b42;color:#101827;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{background:#24364d;color:#eef3fb}.danger{background:#542b35;color:#fff}.status{min-height:22px;margin:12px 0 0}.err{color:#ff9999}.ok{color:#8de0a5}.hidden{display:none!important}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:540px}td,th{text-align:left;padding:12px;border-bottom:1px solid #34445a;vertical-align:top}.badge{display:inline-block;padding:4px 9px;margin:3px;border:1px solid #6b7890;border-radius:5px;background:#1a2a40;font-size:12px;font-weight:850}.actions{display:flex;gap:7px;flex-wrap:wrap}.footer{margin-top:24px;color:#aab8ca}.footer a{color:#f2c66d}
+</style>
+</head>
+<body>
+<main>
+<h1>Administration — War Contry</h1>
+<p class="muted">Gestion des badges des comptes War Contry.</p>
+<section class="panel" id="login">
+<h2>Connexion administrateur</h2>
+<p class="muted">Utilise le même jeton que pour gérer le statut du serveur et les maintenances.</p>
+<div class="row"><label>Jeton administrateur<input id="token" type="password" autocomplete="current-password" placeholder="STATUS_ADMIN_TOKEN"></label><button id="connect">Se connecter</button></div>
+<p id="loginStatus" class="status" role="status"></p>
+</section>
+<div id="admin" class="hidden">
+<section class="panel">
+<div class="row" style="justify-content:space-between;align-items:center"><div><h2>Attribuer ou retirer un badge</h2><p class="muted">Le joueur choisira ensuite le badge qu’il souhaite afficher depuis son espace personnel.</p></div><button id="logout" class="secondary">Se déconnecter</button></div>
+<form id="badgeForm" class="row">
+<label>Pseudo du compte<input id="username" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]{3,16}" required placeholder="Pseudo War Contry"></label>
+<label>Badge<select id="badgeId" required></select></label>
+<button type="submit" name="action" value="grant">Attribuer</button>
+<button type="button" id="revoke" class="danger">Retirer</button>
+</form>
+<p id="formStatus" class="status" role="status"></p>
+</section>
+<section class="panel">
+<div class="row" style="justify-content:space-between;align-items:center"><h2>Comptes et badges attribués</h2><button id="reload" class="secondary">Actualiser</button></div>
+<div id="accounts" class="table-wrap"><p class="muted">Chargement…</p></div>
+</section>
+</div>
+<p class="footer"><a href="https://play-warcontry.com/">Retour au site</a> · <a href="https://play-warcontry.com/statut/admin.html">Gestion du statut et des maintenances</a></p>
+</main>
+<script>
+"use strict";
+const API="https://warcontry-accounts.mr-mystermm.workers.dev";
+const $=id=>document.getElementById(id);
+let adminToken="";
+let catalogue=[];
+function show(id,message,type=""){const el=$(id);el.textContent=message;el.className="status"+(type?" "+type:"");}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(path,method="GET",body){const response=await fetch(API+path,{method,headers:{"Authorization":"Bearer "+adminToken,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined,cache:"no-store"});const data=await response.json().catch(()=>({}));if(!response.ok||!data.ok)throw new Error(data.error||"Erreur HTTP "+response.status);return data;}
+function renderAccounts(accounts){const root=$("accounts");root.replaceChildren();if(!accounts.length){const p=document.createElement("p");p.className="muted";p.textContent="Aucun compte vérifié trouvé.";root.appendChild(p);return;}const table=document.createElement("table");const thead=document.createElement("thead");thead.innerHTML="<tr><th>Compte</th><th>Badges possédés</th></tr>";table.appendChild(thead);const tbody=document.createElement("tbody");for(const account of accounts){const tr=document.createElement("tr");const name=document.createElement("td");name.textContent=account.username;const badges=document.createElement("td");if(!account.badges.length){badges.textContent="Aucun";badges.className="muted";}else for(const badge of account.badges){const span=document.createElement("span");span.className="badge";span.textContent=badge.name;span.style.color=/^#[0-9a-f]{6}$/i.test(badge.color||"")?badge.color:"#fff";badges.appendChild(span);}tr.append(name,badges);tbody.appendChild(tr);}table.appendChild(tbody);root.appendChild(table);}
+async function load(){const data=await api("/admin/badges");catalogue=data.catalogue||[];const select=$("badgeId");select.replaceChildren();for(const badge of catalogue){const option=document.createElement("option");option.value=badge.id;option.textContent=badge.name;select.appendChild(option);}renderAccounts(data.accounts||[]);}
+$("connect").addEventListener("click",async()=>{const token=$("token").value.trim();if(token.length<32){show("loginStatus","Jeton invalide.","err");return;}adminToken=token;$("connect").disabled=true;try{await load();$("login").classList.add("hidden");$("admin").classList.remove("hidden");$("token").value="";}catch(error){adminToken="";show("loginStatus",error.message,"err");}finally{$("connect").disabled=false;}});
+async function submitAction(action){const username=$("username").value.trim();const badgeId=$("badgeId").value;if(!username||!badgeId){show("formStatus","Saisis un pseudo et sélectionne un badge.","err");return;}try{await api("/admin/badges","POST",{username,badgeId,action});show("formStatus",action==="grant"?"Badge attribué.":"Badge retiré.","ok");await load();}catch(error){show("formStatus",error.message,"err");}}
+$("badgeForm").addEventListener("submit",event=>{event.preventDefault();submitAction("grant");});
+$("revoke").addEventListener("click",()=>submitAction("revoke"));
+$("reload").addEventListener("click",async()=>{try{await load();show("formStatus","Liste actualisée.","ok");}catch(error){show("formStatus",error.message,"err");}});
+$("logout").addEventListener("click",()=>{adminToken="";$("admin").classList.add("hidden");$("login").classList.remove("hidden");show("loginStatus","Déconnecté.");});
+</script>
+</body>
+</html>
