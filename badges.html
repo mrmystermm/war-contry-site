@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#060d1a">
+<title>Badges — War Contry</title>
+<link rel="stylesheet" href="auth.css?v=20261208"><link rel="stylesheet" href="footer.css">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<style>
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:24px 0}
+.badge-choice{position:relative;display:grid;gap:12px;justify-items:center;padding:18px 12px;background:#091423;border:1px solid #2b3c52;border-radius:6px;cursor:pointer;color:#eef2f8;text-align:center;transition:border-color .15s,transform .15s}
+.badge-choice:hover{border-color:var(--gold);transform:translateY(-2px)}
+.badge-choice.selected{border:2px solid var(--gold);background:#d4a84a12}
+.badge-choice:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.rank-badge{--badge:#87939d;display:inline-flex;align-items:center;justify-content:center;min-height:42px;min-width:120px;padding:7px 14px;color:#fff;background:var(--badge);border:3px solid #080b10;box-shadow:inset 0 3px #ffffff42,inset 0 -4px #00000035,4px 4px 0 #000;clip-path:polygon(0 7px,7px 7px,7px 0,calc(100% - 7px) 0,calc(100% - 7px) 7px,100% 7px,100% calc(100% - 7px),calc(100% - 7px) calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,7px calc(100% - 7px),0 calc(100% - 7px));font:900 17px/1.1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.03em;text-shadow:2px 2px #0007;image-rendering:pixelated}
+.badge-choice small{color:#9ba9bc}
+.badge-choice input{position:absolute;opacity:0;pointer-events:none}
+.badge-none{--badge:#87939d}
+.badge-preview{display:flex;align-items:center;gap:14px;padding:16px;background:#091423;border:1px solid #2b3c52;border-radius:6px;margin-top:18px}
+.badge-preview strong{font-size:18px}
+@media(max-width:700px){.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<nav class="auth-nav"><a class="brand" href="index.html">WAR CONTRY</a><a href="mon-compte.html">← Retour au compte</a></nav>
+<main class="settings-wrap"><div class="settings-layout">
+<aside class="settings-side" aria-label="Paramètres du compte">
+<a href="mon-compte.html">Compte</a><a href="langue.html">Langue</a><a href="connexion-minecraft.html">Connexion Minecraft</a><a href="skin.html">Skin Minecraft</a><a href="apparence.html">Apparence</a><a href="securite.html">Sécurité</a><a class="active" href="badges.html">Badges</a><a href="zone-sensible.html">Zone sensible</a>
+</aside>
+<section class="settings-main">
+<span class="eyebrow">Personnalisation Minecraft</span><h1>Mes badges</h1>
+<p>Choisis le badge qui sera affiché à côté de ton pseudo en jeu. Seuls les badges attribués par l'équipe War Contry sont disponibles ici.</p>
+<div id="badge-preview" class="badge-preview"><span class="rank-badge badge-none">AUCUN</span><div><strong id="preview-name">Ton pseudo</strong><small style="display:block;color:#9ba9bc">Aperçu du badge sélectionné</small></div></div>
+<div id="badge-grid" class="badge-grid"><p>Chargement de tes badges…</p></div>
+<button class="primary" id="save-badge" disabled>Enregistrer mon badge</button>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+</section>
+</div></main>
+<footer class="wc-footer"><div class="wc-footer-brand">WAR CONTRY</div><p class="wc-footer-copy">© 2026 War Contry. All rights reserved.</p></footer>
+<script src="badges.js?v=20261208"></script>
+</body></html>
