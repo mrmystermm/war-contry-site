@@ -1,6 +1,21 @@
 (() => {
   const API = "https://warcontry-accounts.mr-mystermm.workers.dev";
   const EN = {
+    "Badges":"Badges",
+    "Mes badges":"My badges",
+    "Personnalisation Minecraft":"Minecraft customization",
+    "Choisis le badge qui sera affiché à côté de ton pseudo en jeu. Seuls les badges attribués par l'équipe War Contry sont disponibles ici.":"Choose the badge displayed next to your username in game. Only badges granted by the War Contry team are available here.",
+    "Aperçu du badge sélectionné":"Preview of the selected badge",
+    "Ton pseudo":"Your username",
+    "Aucun badge affiché":"No badge displayed",
+    "Badge attribué à ton compte":"Badge assigned to your account",
+    "Enregistrer mon badge":"Save my badge",
+    "Enregistrement…":"Saving…",
+    "Badge affiché mis à jour.":"Displayed badge updated.",
+    "Tu ne possèdes pas ce badge.":"You do not own this badge.",
+    "Badge invalide.":"Invalid badge.",
+    "Chargement de tes badges…":"Loading your badges…",
+
     "Retour au site":"Back to website",
     "Mon compte":"My account",
     "Compte":"Account",
