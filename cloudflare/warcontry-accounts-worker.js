@@ -3,6 +3,23 @@ const PASSWORD_ITERATIONS = 100000;
 const SESSION_TTL = 30 * 24 * 60 * 60;
 const VERIFY_TTL = 24 * 60 * 60;
 const RESET_TTL = 60 * 60;
+const BADGES = {
+  owner: { name: "Owner", color: "#000000" },
+  responsable_staff: { name: "Responsable Staff", color: "#ff7777" },
+  administrateur: { name: "Administrateur", color: "#ff5733" },
+  moderateur: { name: "Modérateur", color: "#3498db" },
+  super_moderateur: { name: "Super-Modérateur", color: "#1746a2" },
+  helper: { name: "Helper", color: "#2ecc71" },
+  s1: { name: "S1", color: "#aaaaaa" },
+  og: { name: "OG", color: "#aaaaaa" },
+  riche: { name: "Riche", color: "#ffd700" }
+};
+function badgeInfo(id) { return BADGES[id] ? { id, ...BADGES[id] } : null; }
+async function checkBadgesAdminSecret(request, env) {
+  const supplied = request.headers.get("X-Badges-Admin-Secret") || "";
+  return !!env.BADGES_ADMIN_SECRET && String(env.BADGES_ADMIN_SECRET).length >= 32
+    && !!supplied && await sha256(supplied) === await sha256(String(env.BADGES_ADMIN_SECRET));
+}
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
@@ -57,7 +74,7 @@ function siteUrl(env, path) {
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const allowed = new Set([String(env.SITE_URL || "").replace(/\/+$/, ""), String(env.SITE_URL || "").replace(/\/+$/, "").replace("://", "://www.")]);
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Minecraft-Link-Secret", "Access-Control-Max-Age": "86400" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Minecraft-Link-Secret, X-Badges-Admin-Secret", "Access-Control-Max-Age": "86400" };
   if (allowed.has(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
@@ -692,6 +709,23 @@ async function handle(request, env) {
       const consumed = await env.DB.prepare("UPDATE minecraft_ip_verification_codes SET used_at = ? WHERE id = ? AND used_at IS NULL AND approved_at IS NOT NULL").bind(timestamp, challenge.id).run();
       return json({ ok: true, verified: !!consumed.meta && consumed.meta.changes === 1 }, 200, cors);
     }
+    if (route === "/minecraft-badges" && request.method === "POST") {
+      const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
+      if (!env.MINECRAFT_LINK_SECRET || String(env.MINECRAFT_LINK_SECRET).length < 32 || !suppliedSecret ||
+          await sha256(suppliedSecret) !== await sha256(String(env.MINECRAFT_LINK_SECRET))) {
+        return json({ ok: false, error: "Accès serveur refusé." }, 403, cors);
+      }
+      const data = await readJson(request);
+      const minecraftUuid = String(data.minecraftUuid || "").trim().toLowerCase();
+      if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(minecraftUuid)) return json({ ok: false, error: "UUID Minecraft invalide." }, 400, cors);
+      const linked = await env.DB.prepare("SELECT account_id FROM minecraft_links WHERE minecraft_uuid = ?").bind(minecraftUuid).first();
+      if (!linked) return json({ ok: true, badges: [], selected: null }, 200, cors);
+      const owned = await env.DB.prepare("SELECT badge_id FROM account_badges WHERE account_id = ?").bind(linked.account_id).all();
+      const badges = (owned.results || []).map(row => badgeInfo(row.badge_id)).filter(Boolean);
+      const preference = await env.DB.prepare("SELECT selected_badge_id FROM account_badge_preferences WHERE account_id = ?").bind(linked.account_id).first();
+      const selectedId = preference && preference.selected_badge_id && badges.some(b => b.id === preference.selected_badge_id) ? preference.selected_badge_id : null;
+      return json({ ok: true, badges, selected: selectedId ? badgeInfo(selectedId) : null }, 200, cors);
+    }
     if (route === "/minecraft-link-check" && request.method === "POST") {
       const suppliedSecret = request.headers.get("X-Minecraft-Link-Secret") || "";
 
@@ -935,6 +969,55 @@ async function handle(request, env) {
       const account = await authenticatedAccount(request, env);
       if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
       return json({ ok: true, account }, 200, cors);
+    }
+    if (route === "/badges" && request.method === "GET") {
+      const account = await authenticatedAccount(request, env);
+      if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
+      const owned = await env.DB.prepare("SELECT badge_id, granted_at FROM account_badges WHERE account_id = ? ORDER BY granted_at ASC").bind(account.id).all();
+      const preference = await env.DB.prepare("SELECT selected_badge_id FROM account_badge_preferences WHERE account_id = ?").bind(account.id).first();
+      const badges = (owned.results || []).map(row => badgeInfo(row.badge_id)).filter(Boolean);
+      const selectedId = preference && preference.selected_badge_id && badges.some(b => b.id === preference.selected_badge_id) ? preference.selected_badge_id : null;
+      return json({ ok: true, badges, selected: selectedId ? badgeInfo(selectedId) : null, none: { id: "none", name: "Aucun", color: "#ffffff" } }, 200, cors);
+    }
+    if (route === "/badges/select" && request.method === "POST") {
+      const account = await authenticatedAccount(request, env);
+      if (!account) return json({ ok: false, error: "Session expirée. Reconnecte-toi." }, 401, cors);
+      const data = await readJson(request);
+      const badgeId = String(data.badgeId || "none");
+      if (badgeId !== "none" && !BADGES[badgeId]) return json({ ok: false, error: "Badge invalide." }, 400, cors);
+      if (badgeId !== "none") {
+        const owned = await env.DB.prepare("SELECT badge_id FROM account_badges WHERE account_id = ? AND badge_id = ?").bind(account.id, badgeId).first();
+        if (!owned) return json({ ok: false, error: "Tu ne possèdes pas ce badge." }, 403, cors);
+      }
+      await env.DB.prepare("INSERT INTO account_badge_preferences (account_id, selected_badge_id, updated_at) VALUES (?, ?, ?) ON CONFLICT(account_id) DO UPDATE SET selected_badge_id = excluded.selected_badge_id, updated_at = excluded.updated_at")
+        .bind(account.id, badgeId === "none" ? null : badgeId, now()).run();
+      return json({ ok: true, selected: badgeInfo(badgeId), message: "Badge affiché mis à jour." }, 200, cors);
+    }
+    if (route === "/admin/badges" && (request.method === "GET" || request.method === "POST")) {
+      if (!await checkBadgesAdminSecret(request, env)) return json({ ok: false, error: "Accès administrateur refusé." }, 403, cors);
+      if (request.method === "GET") {
+        const accounts = await env.DB.prepare("SELECT id, username FROM accounts WHERE email_verified_at IS NOT NULL ORDER BY username COLLATE NOCASE LIMIT 500").all();
+        const all = [];
+        for (const account of accounts.results || []) {
+          const owned = await env.DB.prepare("SELECT badge_id FROM account_badges WHERE account_id = ? ORDER BY badge_id").bind(account.id).all();
+          all.push({ username: account.username, badges: (owned.results || []).map(x => badgeInfo(x.badge_id)).filter(Boolean) });
+        }
+        return json({ ok: true, catalogue: Object.keys(BADGES).map(badgeInfo), accounts: all }, 200, cors);
+      }
+      const data = await readJson(request);
+      const username = String(data.username || "").trim();
+      const badgeId = String(data.badgeId || "");
+      const action = String(data.action || "grant");
+      if (!/^[A-Za-z0-9_]{3,16}$/.test(username) || !BADGES[badgeId] || !["grant", "revoke"].includes(action)) return json({ ok: false, error: "Pseudo, badge ou action invalide." }, 400, cors);
+      const account = await env.DB.prepare("SELECT id, username FROM accounts WHERE username = ? COLLATE NOCASE AND email_verified_at IS NOT NULL").bind(username).first();
+      if (!account) return json({ ok: false, error: "Compte War Contry introuvable." }, 404, cors);
+      if (action === "grant") {
+        await env.DB.prepare("INSERT OR IGNORE INTO account_badges (account_id, badge_id, granted_at, granted_by) VALUES (?, ?, ?, ?)").bind(account.id, badgeId, now(), "admin").run();
+      } else {
+        await env.DB.prepare("DELETE FROM account_badges WHERE account_id = ? AND badge_id = ?").bind(account.id, badgeId).run();
+        await env.DB.prepare("UPDATE account_badge_preferences SET selected_badge_id = NULL, updated_at = ? WHERE account_id = ? AND selected_badge_id = ?").bind(now(), account.id, badgeId).run();
+      }
+      return json({ ok: true, username: account.username, badge: badgeInfo(badgeId), action }, 200, cors);
     }
     if (route === "/request-email-change" && request.method === "POST") {
       const account = await authenticatedAccount(request, env);
